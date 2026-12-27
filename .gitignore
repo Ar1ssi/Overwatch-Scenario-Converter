@@ -1,0 +1,4 @@
+# built tools and local outputs
+tools/**/*.exe
+*.exe
+out*.txt

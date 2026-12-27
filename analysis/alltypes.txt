@@ -1,0 +1,332 @@
+type *[]main.found // kind=ptr size=8 @0x140650188
+type *[]main.item // kind=ptr size=8 @0x1406501c0
+type *go.shape.[]main.scenario // kind=ptr size=8 @0x1406590f8
+type *go.shape.struct { ID string "json:\"id\""; Name string "json:\"name\""; Folder string "json:\"folder\""; Match int "json:\"match\""; Hero bool "json:\"hero\""; Kind string "json:\"kind\""; Info string "json:\"info\""; main.sum string } // kind=ptr size=8 @0x140659210
+type *main.app // kind=ptr size=8 @0x140662680
+    method Lock func() 
+    method TryLock func() bool 
+    method Unlock func() 
+    method add ? 
+    method file func() string 
+    method load func() 
+    method make ? 
+    method problem func() string 
+    method refresh ? 
+    method save func() error 
+    method scan func() 
+    method serve ? 
+    method state ? 
+    method tooBig func() bool 
+    method upgrade func() 
+type *main.block // kind=ptr size=8 @0x1406627b8
+type *main.found // kind=ptr size=8 @0x1406627f0
+type *main.ij // kind=ptr size=8 @0x140662828
+type *main.item // kind=ptr size=8 @0x140662860
+type *main.level // kind=ptr size=8 @0x140662898
+    method ray ? 
+    method solid ? 
+type *main.move // kind=ptr size=8 @0x140662900
+type *main.pat // kind=ptr size=8 @0x140662938
+type *main.plane // kind=ptr size=8 @0x140662970
+type *main.req // kind=ptr size=8 @0x1406629a8
+type *main.room // kind=ptr size=8 @0x1406629e0
+    method ahead ? 
+    method heights ? 
+type *main.row // kind=ptr size=8 @0x140662a48
+type *main.saved // kind=ptr size=8 @0x140662a80
+type *main.sceFile // kind=ptr size=8 @0x140662ab8
+type *main.scenario // kind=ptr size=8 @0x140662af0
+    method box ? 
+    method length func() string 
+    method match func() int 
+    method me ? 
+    method push ? 
+    method space ? 
+    method walls ? 
+type *main.sect // kind=ptr size=8 @0x140662ba8
+    method axis ? 
+    method is func(string) bool 
+    method num ? 
+    method numOr ? 
+type *main.settings // kind=ptr size=8 @0x140662c30
+    method apply func(string) string 
+    method valid ? 
+type *main.span // kind=ptr size=8 @0x140662c98
+type *main.spawnPoint // kind=ptr size=8 @0x140662cd0
+type *main.vec // kind=ptr size=8 @0x140662d08
+    method add ? 
+    method cross ? 
+    method dot ? 
+    method mul ? 
+    method sub ? 
+type *struct { f func() go.shape.[]main.scenario; once sync.Once; valid bool; p interface {}; result go.shape.[]main.scenario } // kind=ptr size=8 @0x1406707a8
+type [1]main.row // kind=array size=272 @0x140678ab8
+type [4]main.scenario // kind=array size=832 @0x140679f88
+type []main.block // kind=slice size=24 @0x14067c690
+type []main.found // kind=slice size=24 @0x14067c6c8
+type []main.item // kind=slice size=24 @0x14067c700
+type []main.move // kind=slice size=24 @0x14067c738
+type []main.pat // kind=slice size=24 @0x14067c770
+type []main.plane // kind=slice size=24 @0x14067c7a8
+type []main.row // kind=slice size=24 @0x14067c7e0
+type []main.scenario // kind=slice size=24 @0x14067c818
+type []main.spawnPoint // kind=slice size=24 @0x14067c850
+type []struct { key int; elem main.span } // kind=slice size=24 @0x14067d768
+type []struct { key main.ij; elem bool } // kind=slice size=24 @0x14067d848
+type []struct { key string; elem main.sect } // kind=slice size=24 @0x14067ddf8
+type []struct { key string; elem map[string]main.sect } // kind=slice size=24 @0x14067de68
+type func() []main.scenario // kind=func size=8 @0x14067f9f8
+type func() go.shape.[]main.scenario // kind=func size=8 @0x14067fc78
+type func(main.found) bool // kind=func size=8 @0x1406831b0
+type func(main.req) string // kind=func size=8 @0x1406831f8
+type func(main.row) bool // kind=func size=8 @0x140683240
+type map[int]main.span // kind=map size=8 @0x140684f58
+type map[main.ij]bool // kind=map size=8 @0x140685178
+type map[string]main.sect // kind=map size=8 @0x140685f48
+type map[string]map[string]main.sect // kind=map size=8 @0x140686058
+type [8]struct { key int; elem main.span } // kind=array size=192 @0x1406a71d8
+type [8]struct { key main.ij; elem bool } // kind=array size=192 @0x1406a7220
+type [8]struct { key string; elem main.sect } // kind=array size=192 @0x1406a7340
+type [8]struct { key string; elem map[string]main.sect } // kind=array size=192 @0x1406a7388
+type go.shape.[]main.scenario // kind=slice size=24 @0x1406a7418
+type main.ij // kind=array size=16 @0x1406aa680
+type struct { key int; elem main.span }  // kind=struct size=24 @0x1406b41a8
+    +0    key                  int
+    +8    elem                 main.span
+type main.span  // kind=struct size=16 @0x1406bb330
+    +0    lo                   int
+    +8    hi                   int
+type map.group[int]main.span  // kind=struct size=200 @0x1406b4228
+    +0    ctrl                 uint64
+    +8    slots                [8]struct { key int; elem main.span }
+type struct { key main.ij; elem bool }  // kind=struct size=24 @0x1406b42a8
+    +0    key                  main.ij
+    +16   elem                 bool
+type map.group[main.ij]bool  // kind=struct size=200 @0x1406b4328
+    +0    ctrl                 uint64
+    +8    slots                [8]struct { key main.ij; elem bool }
+type struct { key string; elem main.sect }  // kind=struct size=24 @0x1406b46a8
+    +0    key                  string
+    +16   elem                 main.sect
+type map.group[string]main.sect  // kind=struct size=200 @0x1406b4728
+    +0    ctrl                 uint64
+    +8    slots                [8]struct { key string; elem main.sect }
+type struct { key string; elem map[string]main.sect }  // kind=struct size=24 @0x1406b47a8
+    +0    key                  string
+    +16   elem                 map[string]main.sect
+type map.group[string]map[string]main.sect  // kind=struct size=200 @0x1406b4828
+    +0    ctrl                 uint64
+    +8    slots                [8]struct { key string; elem map[string]main.sect }
+type struct { F uintptr; X0 *main.app }  // kind=struct size=16 @0x1406b48a8
+    +0    F                    uintptr
+    +8    X0                   *main.app
+type main.app  // kind=struct size=240 @0x1406de058
+    +0    Mutex                sync.Mutex (embedded)
+    +8    saved                main.saved (embedded)
+    +160  found                []main.found
+    +184  scanned              bool
+    +185  stale                bool
+    +192  dir                  string
+    +208  guess                string
+    +224  picking              atomic.Bool
+    +228  live                 atomic.Int32
+    +232  lastOff              atomic.Int64
+type main.saved  // kind=struct size=152 @0x1406d72e0
+    +0    Version              int `json:"version"`
+    +8    Game                 string `json:"game"`
+    +24   BaseOff              [8]bool `json:"defaultsOff"`
+    +32   Items                []main.item `json:"items"`
+    +56   Folders              []string `json:"folders"`
+    +80   Set                  main.settings `json:"settings"`
+type main.item  // kind=struct size=96 @0x1406db4c0
+    +0    Name                 string `json:"name"`
+    +16   File                 string `json:"file"`
+    +32   Text                 string `json:"text,omitempty"`
+    +48   Match                int `json:"match"`
+    +56   Hero                 bool `json:"hero"`
+    +64   Info                 string `json:"info"`
+    +80   Room                 *main.room `json:"room,omitempty"`
+    +88   Off                  bool `json:"off,omitempty"`
+type main.room  // kind=struct size=248 @0x1406e3f70
+    +0    Dist                 float64
+    +8    Yaw                  float64
+    +16   X1                   float64
+    +24   X2                   float64
+    +32   W1                   float64
+    +40   W2                   float64
+    +48   In                   float64
+    +56   Out                  float64
+    +64   Floor                float64
+    +72   Ceil                 float64
+    +80   Start                float64
+    +88   Drop                 float64
+    +96   Low                  []float64
+    +120  High                 []float64
+    +144  Me                   [5]float64
+    +184  Turn                 [2]float64
+    +200  Plain                bool
+    +208  Push                 []float64 `json:",omitempty"`
+    +232  Left                 int `json:",omitempty"`
+    +240  V                    int
+type main.settings  // kind=struct size=72 @0x1406e1118
+    +0    Time                 int `json:"time"`
+    +8    Size                 int `json:"size"`
+    +16   Speed                int `json:"speed"`
+    +24   Sound                bool `json:"sound"`
+    +32   Bot                  int `json:"bot"`
+    +40   Air                  int `json:"air"`
+    +48   Outline              bool `json:"outline"`
+    +49   Move                 bool `json:"move"`
+    +50   Quick                bool `json:"quick"`
+    +51   Roof                 bool `json:"roof"`
+    +56   TextScale            float64 `json:"textScale"`
+    +64   Debug                bool `json:"debug"`
+type main.found  // kind=struct size=112 @0x1406db3a0
+    +0    ID                   string `json:"id"`
+    +16   Name                 string `json:"name"`
+    +32   Folder               string `json:"folder"`
+    +48   Match                int `json:"match"`
+    +56   Hero                 bool `json:"hero"`
+    +64   Kind                 string `json:"kind"`
+    +80   Info                 string `json:"info"`
+    +96   sum                  string
+type main.plane  // kind=struct size=32 @0x1406bb2a0
+    +0    n                    main.vec
+    +24   d                    float64
+type main.sceFile  // kind=struct size=16 @0x1406bb3c0
+    +0    head                 main.sect
+    +8    by                   map[string]map[string]main.sect
+type main.vec // kind=array size=24 @0x1406c4dc0
+    method add ? 
+    method cross ? 
+    method dot ? 
+    method mul ? 
+    method sub ? 
+type main.block  // kind=struct size=72 @0x1406c4e68
+    +0    planes               []main.plane
+    +24   min                  main.vec
+    +48   max                  main.vec
+type main.level  // kind=struct size=56 @0x1406c4f10
+    +0    blocks               []main.block
+    +24   spawns               []main.spawnPoint
+    +48   partly               bool
+type main.spawnPoint  // kind=struct size=56 @0x1406ccc50
+    +0    pos                  main.vec
+    +24   a                    bool
+    +25   b                    bool
+    +32   profiles             []string
+type main.sect // kind=map size=8 @0x1406d2368
+type struct { F uintptr; X0 *sync.WaitGroup; X1 chan bool; X2 string; X3 *main.app; X4 *[]main.found; X5 int }  // kind=struct size=64 @0x1406d93c0
+    +0    F                    uintptr
+    +8    X0                   *sync.WaitGroup
+    +16   X1                   chan bool
+    +24   X2                   string
+    +40   X3                   *main.app
+    +48   X4                   *[]main.found
+    +56   X5                   int
+type go.shape.struct { ID string "json:\"id\""; Name string "json:\"name\""; Folder string "json:\"folder\""; Match int "json:\"match\""; Hero bool "json:\"hero\""; Kind string "json:\"kind\""; Info string "json:\"info\""; main.sum string }  // kind=struct size=112 @0x1406dc6c0
+    +0    ID                   string `json:"id"`
+    +16   Name                 string `json:"name"`
+    +32   Folder               string `json:"folder"`
+    +48   Match                int `json:"match"`
+    +56   Hero                 bool `json:"hero"`
+    +64   Kind                 string `json:"kind"`
+    +80   Info                 string `json:"info"`
+    +96   sum                  string
+type main.req  // kind=struct size=96 @0x1406dca28
+    +0    ID                   string
+    +16   Name                 string
+    +32   Text                 string
+    +48   Folder               string
+    +64   Index                int
+    +72   To                   int
+    +80   On                   bool
+    +81   Base                 bool
+    +88   Set                  *main.settings
+type main.move  // kind=struct size=104 @0x1406e0920
+    +0    Kind                 float64
+    +8    Speed                float64
+    +16   Dur                  float64
+    +24   End                  float64
+    +32   Max                  float64
+    +40   Start                float64
+    +48   Regen                float64
+    +56   Gap                  float64
+    +64   Dmin                 float64
+    +72   Dmax                 float64
+    +80   HP                   float64
+    +88   Ground               float64
+    +96   Air                  float64
+type main.scenario  // kind=struct size=208 @0x1406e2ce0
+    +0    Name                 string
+    +16   Desc                 string
+    +32   Down                 float64
+    +40   Far                  float64
+    +48   Push                 []float64
+    +72   Hero                 int
+    +80   Mix                  bool
+    +88   Time                 float64
+    +96   Kills                int
+    +104  Clock                bool
+    +112  Rows                 []main.row
+    +136  Room                 *main.room
+    +144  Walk                 float64
+    +152  Eye                  float64
+    +160  Notes                []string
+    +184  rough                bool
+    +192  Why                  string
+type main.row  // kind=struct size=272 @0x1406e6b30
+    +0    Rad                  float64
+    +8    Tall                 float64
+    +16   Spawn                float64
+    +24   Vmax                 float64
+    +32   Acc                  float64
+    +40   AccAir               float64
+    +48   Vert                 float64
+    +56   Ylo                  float64
+    +64   Yhi                  float64
+    +72   Vup                  float64
+    +80   Aup                  float64
+    +88   Vdn                  float64
+    +96   Adn                  float64
+    +104  Grav                 float64
+    +112  Jv                   float64
+    +120  JetV                 float64
+    +128  JetA                 float64
+    +136  Life                 float64
+    +144  Need                 float64
+    +152  Wait                 float64
+    +160  WaitX                float64
+    +168  Block                float64
+    +176  Ys                   float64
+    +184  Bmin                 float64
+    +192  Bmax                 float64
+    +200  pats                 []main.pat
+    +224  moves                []main.move
+    +248  Amin                 float64
+    +256  Amax                 float64
+    +264  Ach                  float64
+type main.pat  // kind=struct size=184 @0x1406e48a0
+    +0    weight               float64
+    +8    LrMin                float64
+    +16   LrMax                float64
+    +24   Left                 float64
+    +32   PMin                 float64
+    +40   PMax                 float64
+    +48   Stop                 float64
+    +56   Side                 float64
+    +64   Dmin                 float64
+    +72   Dmax                 float64
+    +80   Fb                   float64
+    +88   FbMin                float64
+    +96   FbMax                float64
+    +104  React                float64
+    +112  ChMin                float64
+    +120  ChMax                float64
+    +128  Jf                   float64
+    +136  JMin                 float64
+    +144  JMax                 float64
+    +152  UdMin                float64
+    +160  UdMax                float64
+    +168  UpMin                float64
+    +176  UpMax                float64

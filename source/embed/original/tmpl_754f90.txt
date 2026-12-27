@@ -1,0 +1,2128 @@
+settings
+{
+	main
+	{
+		Mode Name: "hundred's aim trainer/warmup"
+		Description: "config editor is on my twt (@hundred_ow) if you wanna add your own scenarios ^_^"
+	}
+	lobby
+	{
+		Max Team 1 Players: 1
+		Max Team 2 Players: 0
+	}
+	modes
+	{
+		Skirmish
+		{
+			enabled maps
+			{
+				Workshop Chamber
+			}
+		}
+		General
+		{
+			Game Mode Start: Immediately
+			Hero Limit: Off
+			Kill Cam: Off
+			Enable Perks: Off
+			Respawn Time Scalar: 0%
+			Spawn Health Packs: Disabled
+		}
+	}
+	heroes
+	{
+		General
+		{
+			No Ammunition Requirement: On
+		}
+	}
+}
+
+variables {
+    global:
+        0: nSc
+        1: P
+        2: orgBack
+        3: orgMid
+        4: roomH
+        5: eyeH
+        6: stand
+        7: state
+        8: ready
+        9: built
+        10: k
+        11: now
+        12: lastT
+        13: dt
+        14: i
+        15: fire
+        16: fireWas
+        17: alt
+        18: altWas
+        19: rel
+        20: relWas
+        21: use
+        22: useWas
+        23: names
+        24: descs
+        25: rows
+        26: abil
+        27: pats
+        28: scen
+        29: spot
+        30: front
+        31: best
+        32: bestAcc
+        33: sc
+        34: scn
+        35: unit
+        36: pace
+        37: sT
+        38: sP
+        39: sV
+        40: sA
+        41: sR
+        42: bot
+        43: alive
+        44: curR
+        45: curH
+        46: turn
+        47: turnAt
+        48: stepAt
+        49: pat
+        50: goV
+        51: yawS
+        52: yawC
+        53: wall
+        54: lift
+        55: outline
+        56: moveOn
+        57: free
+        58: cen
+        59: defs
+        60: radial
+        61: distAt
+        62: vertAt
+        63: rising
+        64: jet
+        65: slotN
+        66: burnt
+        67: page
+        68: slots
+        69: qA
+        70: qT
+        71: qJ
+        72: qX
+        73: qR
+        74: qV
+        75: qD
+        76: nT
+        77: nP
+        78: nGoal
+        79: nAcc
+        80: bots
+        81: b
+        82: pTmp
+        83: dTmp
+        84: eye
+        85: aim
+        86: offT
+        87: flyTo
+        88: startT
+        89: endT
+        90: fireTime
+        91: hitTime
+        92: runs
+        93: total
+        94: durList
+        95: durI
+        96: pctList
+        97: sizeI
+        98: speedI
+        99: sound
+        100: botList
+        101: botI
+        102: airList
+        103: airI
+        104: quickStart
+        105: optDesc
+        106: hover
+        107: hx
+        108: hy
+        109: step
+        110: textScale
+        111: locksAt
+    player:
+        0: goDir
+        1: resShown
+        2: resKey
+        3: resScn
+        4: lastScn
+        5: flinchAt
+        6: goMag
+        7: goPct
+        8: goAt
+        9: gapNow
+        10: keepBot
+        11: gunHits
+        12: gunAt
+        13: gunGap
+        14: gapSum
+        15: gapN
+        16: lockAt
+        17: resScore
+        18: resAcc
+        19: resPrev
+        20: resStd
+        21: resting
+        22: cenNext
+        23: menuOk
+        24: inBack
+        25: onRoof
+        26: nearWall
+        27: seenAt
+        28: seenPos
+        29: seenGo
+        30: stuckN
+        31: setPct
+        32: hits
+        33: crits
+        34: histScn
+        35: histScore
+        36: walkV
+        37: mul
+        38: mulEnd
+        39: dashing
+        40: dashTo
+        41: dashV
+        42: dashEnd
+        43: landAt
+        44: abCh
+        45: abAt
+        46: abLast
+        47: tryAt
+        48: blocked
+        49: react
+        50: slideAt
+        51: pin
+        52: pinned
+        53: area
+        54: resLast
+        55: goal
+        56: kills
+        57: timed
+        58: waitTill
+        59: resGoal
+        60: resKills
+        61: resTime
+        62: resTimed
+        63: pushAt
+        64: speedPct
+        65: flown
+        66: fit
+        67: tall
+        68: goSize
+        69: beganAt
+        70: floored
+        71: jetAt
+        72: holdEnd
+        73: bornAt
+        74: hitWas
+        75: profAt
+        76: slot
+}
+
+subroutines {
+    0: applyLocks
+    1: goMenu
+    2: menuTick
+    3: startRun
+    4: putPlayer
+    5: faceCentre
+    6: readTrack
+    7: addPiece
+    8: spawnTarget
+    9: wakeTarget
+    10: steerTarget
+    11: pushMove
+    12: pickStrafe
+    13: jetMove
+    14: jumpMove
+    15: flyHero
+    16: holdIn
+    17: hitWalls
+    18: unpin
+    19: useMove
+    20: drawRoom
+    21: loadDefs
+    22: watchRun
+    23: recentre
+    24: holdPlayer
+    25: nextTarget
+    26: flinch
+    27: walkHero
+    28: countdownTick
+    29: runTick
+    30: finishRun
+}
+
+rule ("Initialize global variables") {
+    event {
+        Ongoing - Global;
+    }
+    actions {
+        Set Global Variable(eyeH, 1.6);
+        Set Global Variable(ready, False);
+        Set Global Variable(built, False);
+        Set Global Variable(fire, False);
+        Set Global Variable(fireWas, False);
+        Set Global Variable(alt, False);
+        Set Global Variable(altWas, False);
+        Set Global Variable(rel, False);
+        Set Global Variable(relWas, False);
+        Set Global Variable(use, False);
+        Set Global Variable(useWas, False);
+        Set Global Variable(bestAcc, Empty Array);
+        Set Global Variable(unit, 0.01);
+        Set Global Variable(pace, 1);
+        Set Global Variable(sT, Empty Array);
+        Set Global Variable(sP, Empty Array);
+        Set Global Variable(sV, Empty Array);
+        Set Global Variable(sA, Empty Array);
+        Set Global Variable(sR, Empty Array);
+        Set Global Variable(alive, False);
+        Set Global Variable(curR, 0.5);
+        Set Global Variable(turn, -1);
+        Set Global Variable(outline, True);
+        Set Global Variable(moveOn, False);
+        Set Global Variable(free, False);
+        Set Global Variable(cen, Array(0, Vector(0, 0, 0), Vector(0, 0, 0)));
+        Set Global Variable(rising, 1);
+        Set Global Variable(slots, Array(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17));
+        Set Global Variable(bots, Empty Array);
+        Set Global Variable(runs, Empty Array);
+        Set Global Variable(total, Empty Array);
+        Set Global Variable(sizeI, 2);
+        Set Global Variable(speedI, 2);
+        Set Global Variable(sound, True);
+        Set Global Variable(quickStart, False);
+        Set Global Variable(hover, -1);
+        Set Global Variable(textScale, 1.2);
+    }
+}
+
+rule ("0. READ ME - aim at the menu and shoot. Change starting options under Settings > Workshop Settings") {
+    event {
+        Ongoing - Global;
+    }
+}
+
+rule ("1. Set up data") {
+    event {
+        Ongoing - Global;
+    }
+    actions {
+        Disable Inspector Recording;
+        Set Global Variable(names, Array(Custom String("@NAMES@")));
+        Set Global Variable(descs, Array(Custom String("@DESCS@")));
+        Set Global Variable(rows, Array(Array(987001)));
+        Set Global Variable(pats, Array(Array(987002)));
+        Set Global Variable(abil, Array(Array(987006)));
+        Set Global Variable(scen, Array(Array(987003)));
+        Set Global Variable(spot, Array(987004));
+        Set Global Variable(front, Array(987005));
+        Set Global Variable(nSc, Count Of(Global.names));
+        Set Global Variable(bot, First Of(Global.rows));
+        Set Global Variable(pat, First Of(Global.pats));
+        Set Global Variable(runs, Mapped Array(Global.names, 0));
+        Set Global Variable(best, Global.runs);
+        Modify Global Variable(runs, Append To Array, Global.runs);
+        Modify Global Variable(runs, Append To Array, Global.runs);
+        Modify Global Variable(runs, Append To Array, Global.best);
+        Set Global Variable(best, Global.runs);
+        Set Global Variable(bestAcc, Global.runs);
+        Set Global Variable(total, Global.runs);
+        Set Global Variable(durList, Array(30, 60, 120, 9999, 1));
+        Set Global Variable(pctList, Array(50, 75, 100, 125, 150, 200));
+        Set Global Variable(botList, Array(Hero(Soldier: 76), Hero(Cassidy), Hero(Tracer), Hero(Ana), Hero(Genji), Hero(Lúcio), Hero(Zenyatta), Hero(Pharah), Hero(Echo), Hero(Reinhardt), Hero(Roadhog), Hero(Winston)));
+        Set Global Variable(airList, Array(Hero(Wrecking Ball), Hero(Zenyatta), Hero(Echo), Hero(Pharah), Hero(Mercy), Hero(Winston)));
+        Set Global Variable(defs, Array(987010));
+        Call Subroutine(loadDefs);
+        Set Global Variable(optDesc, Array(Custom String("KovaaK's: every scenario's own time limit, or until all its bots are down. Each setting keeps its own best scores."), Custom String("Bot size. Best scores are only kept at 100%."), Custom String("Bot speed. Best scores are only kept at 100%."), Custom String("Menu, start and finish sounds."), Custom String("3 second countdown, or 1 second for fast restarts."), Custom String("The hero for walking bots, and for tall ones in the air."), Custom String("The hero for round targets in the air. Wrecking Ball is rolled up and shrunk to the size of the target."), Custom String("Unlocked: walk around inside the area KovaaK's gives you. Only in scenarios where you stand on the ground."), Custom String("Thin lines that show the walls of the KovaaK's map. The bot stays inside them either way."), Custom String("Puts every option back to the defaults you picked in the app.")));
+        Set Global Variable(textScale, Workshop Setting Real(Custom String("Aim trainer"), Custom String("Menu text size"), 1.2, 0.5, 3, 1));
+        Set Global Variable(quickStart, Workshop Setting Toggle(Custom String("Aim trainer"), Custom String("Quick 1 second countdown"), False, 2));
+        Disable Built-In Game Mode Scoring;
+        Disable Built-In Game Mode Completion;
+        Disable Built-In Game Mode Music;
+        Disable Built-In Game Mode Announcer;
+        "Find the middle of the map, how much room there is, and a spot near one wall"
+        Set Global Variable(orgMid, Add(Nearest Walkable Position(Vector(0, 0, 0)), Up));
+        Set Global Variable(orgBack, Add(Ray Cast Hit Position(Global.orgMid, Add(Global.orgMid, Vector(0, 0, -14)), Null, Null, False), Forward));
+        Set Global Variable(orgMid, Ray Cast Hit Position(Global.orgMid, Add(Global.orgMid, Vector(0, -5, 0)), Null, Null, False));
+        Set Global Variable(orgBack, Ray Cast Hit Position(Global.orgBack, Add(Global.orgBack, Vector(0, -5, 0)), Null, Null, False));
+        Set Global Variable(stand, Global.orgBack);
+        Set Global Variable(ready, True);
+    }
+}
+
+rule ("Soldier: 76 only") {
+    event {
+        Ongoing - Each Player;
+        All;
+        All;
+    }
+    conditions {
+        Is Dummy Bot(Event Player) == False;
+    }
+    actions {
+        Set Player Allowed Heroes(Event Player, Array(Hero(Soldier: 76)));
+    }
+}
+
+rule ("Soldier: 76 only (anyone who got in as another hero)") {
+    event {
+        Ongoing - Each Player;
+        All;
+        All;
+    }
+    conditions {
+        Is Dummy Bot(Event Player) == False;
+        Has Spawned(Event Player) == True;
+        Hero Of(Event Player) != Hero(Soldier: 76);
+    }
+    actions {
+        Start Forcing Player To Be Hero(Event Player, Hero(Soldier: 76));
+        Set Global Variable(locksAt, 0);
+    }
+}
+
+rule ("2. Player joins") {
+    event {
+        Ongoing - Each Player;
+        All;
+        All;
+    }
+    conditions {
+        Is Dummy Bot(Event Player) == False;
+        Has Spawned(Event Player) == True;
+        Entity Exists(Global.P) == False;
+        Global.ready != False;
+    }
+    actions {
+        Set Global Variable(P, Event Player);
+        Set Player Variable(Global.P, resShown, False);
+        Set Player Variable(Global.P, histScn, Empty Array);
+        Set Player Variable(Global.P, histScore, Empty Array);
+        Disable Game Mode HUD(Global.P);
+        Disable Kill Feed(Global.P);
+        Set Damage Received(Global.P, 0);
+        "The chamber is 40 x 40 m and about 45 m high. A measurement that makes no sense is ignored"
+        Set Global Variable(roomH, Subtract(Y Component Of(Ray Cast Hit Position(Add(Global.orgMid, Up), Add(Global.orgMid, Vector(0, 80, 0)), Null, Null, False)), Y Component Of(Global.orgMid)));
+        If(Or(Compare(Global.roomH, <, 10), Compare(Global.roomH, >, 70)));
+            Set Global Variable(roomH, 45);
+        End;
+        "The menu goes on the roof, if there is one: look down from far above"
+        Set Player Variable(Global.P, inBack, Global.orgBack);
+        Set Global Variable(pTmp, Ray Cast Hit Position(Add(Global.orgMid, Vector(0, Add(Global.roomH, 30), 0)), Add(Global.orgMid, Vector(0, Add(Global.roomH, 0.1), 0)), Null, Null, False));
+        Set Player Variable(Global.P, onRoof, And(And(Value In Array(Global.defs, 9), Compare(Y Component Of(Global.pTmp), >, Add(Add(Y Component Of(Global.orgMid), Global.roomH), 0.15))), Compare(Y Component Of(Global.pTmp), <, Add(Add(Y Component Of(Global.orgMid), Global.roomH), 20))));
+        If((Global.P).onRoof);
+            Set Global Variable(orgBack, Vector(X Component Of(Global.orgMid), Y Component Of(Global.pTmp), Subtract(Z Component Of(Global.orgMid), 6)));
+        End;
+        Set Global Variable(stand, Global.orgBack);
+        Teleport(Global.P, Global.stand);
+        Set Facing(Global.P, Vector(0, 0.15, 1), To World);
+        Set Global Variable(locksAt, 0);
+        Set Global Variable(state, 1);
+        Set Player Variable(Global.P, menuOk, False);
+        If((Global.P).onRoof);
+            "Does the roof hold? If not, the menu goes inside"
+            Set Global Variable(locksAt, Add(Global.now, 2));
+            Wait(0.7, Ignore Condition);
+            If(Or(Compare(Y Component Of(Position Of(Global.P)), <, Subtract(Y Component Of(Global.orgBack), 1.2)), Is Dead(Global.P)));
+                Set Player Variable(Global.P, onRoof, False);
+                Set Global Variable(orgBack, (Global.P).inBack);
+                Set Global Variable(stand, Global.orgBack);
+                Resurrect(Global.P);
+                Teleport(Global.P, Global.stand);
+            End;
+            Set Global Variable(locksAt, 0);
+        End;
+        Set Player Variable(Global.P, menuOk, True);
+    }
+}
+
+rule ("3. Player leaves") {
+    event {
+        Player Left Match;
+        All;
+        All;
+    }
+    conditions {
+        Event Player == Global.P;
+    }
+    actions {
+        Destroy All Dummy Bots;
+        Destroy All Effects;
+        Set Global Variable(P, Null);
+        Set Global Variable(state, 0);
+    }
+}
+
+rule ("4. Create targets, menu and HUD") {
+    event {
+        Ongoing - Global;
+    }
+    conditions {
+        Entity Exists(Global.P) == True;
+        (Global.P).menuOk != False;
+        Global.built == False;
+    }
+    actions {
+        Set Global Variable(built, True);
+        Create In-World Text(If-Then-Else(Compare(Global.state, ==, 1), Global.P, Null), Custom String("{0}  {1}  {2}", Icon String(Arrow: Left), If-Then-Else(Compare(Round To Integer(Divide(Count Of(Global.spot), 8), Up), >, 1), Custom String("SCENARIOS  {0}/{1}", Add(Global.page, 1), Round To Integer(Divide(Count Of(Global.spot), 8), Up)), Custom String("SCENARIOS")), Icon String(Arrow: Right)), Add(Global.orgBack, Vector(0, 6.9, 12)), Multiply(Global.textScale, 1.6), Do Not Clip, Visible To String and Color, If-Then-Else(Compare(Global.hover, ==, 20), Color(Yellow), Color(White)), Default Visibility);
+        Create In-World Text(If-Then-Else(And(Compare(Global.state, ==, 1), Compare(Round To Integer(Divide(Count Of(Global.spot), 8), Up), >, 1)), Global.P, Null), Custom String("Shoot here for more scenarios"), Add(Global.orgBack, Vector(0, 7.7, 12)), Multiply(Global.textScale, 0.75), Do Not Clip, Visible To, Color(Yellow), Default Visibility);
+        For Global Variable(k, 0, 2, 1);
+            Create In-World Text(If-Then-Else(And(And(Compare(Global.state, ==, 1), Compare(Global.page, ==, 0)), Compare(Value In Array(Global.front, Evaluate Once(Global.k)), ==, 1)), Global.P, Null), Value In Array(Array(Custom String("GROUND"), Custom String("AIR")), Evaluate Once(Global.k)), Add(Global.orgBack, Vector(Subtract(5.3, Multiply(10.6, Global.k)), 6.9, 12)), Multiply(Global.textScale, 1.1), Do Not Clip, Visible To, Color(Orange), Default Visibility);
+            "Bar between the two pairs"
+            Create In-World Text(If-Then-Else(And(And(Compare(Global.state, ==, 1), Compare(Global.page, ==, 0)), Compare(Value In Array(Global.front, Add(2, Evaluate Once(Global.k))), ==, 1)), Global.P, Null), Custom String("______________________________"), Add(Global.orgBack, Vector(Subtract(5.3, Multiply(10.6, Global.k)), 4.42, 12)), Multiply(Global.textScale, 0.75), Do Not Clip, Visible To, Color(Gray), Default Visibility);
+        End;
+        For Global Variable(k, 0, 8, 1);
+            Create In-World Text(If-Then-Else(And(Compare(Global.state, ==, 1), Compare(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Evaluate Once(Global.k))), >=, 0)), Global.P, Null), Value In Array(Global.names, Value In Array(Global.spot, Add(Multiply(Global.page, 8), Evaluate Once(Global.k)))), Add(Global.orgBack, Vector(Subtract(5.3, Multiply(10.6, Round To Integer(Divide(Global.k, 4), Down))), Value In Array(Array(6.2, 5.2, 3.85, 2.85), Modulo(Global.k, 4)), 12)), Global.textScale, Do Not Clip, Visible To String and Color, If-Then-Else(Compare(Global.hover, ==, Evaluate Once(Global.k)), Color(White), If-Then-Else(Or(Compare(Global.page, >, 0), Compare(Value In Array(Global.front, 4), ==, 0)), Color(Sky Blue), If-Then-Else(Or(Compare(Evaluate Once(Global.k), ==, 5), Compare(Evaluate Once(Global.k), ==, 7)), Color(Green), Custom Color(255, 112, 122, 255)))), Default Visibility);
+            "Best scores right under the name"
+            Create In-World Text(If-Then-Else(And(Compare(Global.state, ==, 1), Compare(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Evaluate Once(Global.k))), >=, 0)), Global.P, Null), Custom String("Best: {0}", If-Then-Else(Compare(Value In Array(Global.best, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Evaluate Once(Global.k))), Multiply(Global.durI, Global.nSc))), >, 0), If-Then-Else(Compare(Value In Array(Global.bestAcc, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Evaluate Once(Global.k))), Multiply(Global.durI, Global.nSc))), >, 0), Custom String("{0} ({1}%)", Value In Array(Global.best, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Evaluate Once(Global.k))), Multiply(Global.durI, Global.nSc))), Value In Array(Global.bestAcc, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Evaluate Once(Global.k))), Multiply(Global.durI, Global.nSc)))), Value In Array(Global.best, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Evaluate Once(Global.k))), Multiply(Global.durI, Global.nSc)))), Custom String("-"))), Add(Global.orgBack, Vector(Subtract(5.3, Multiply(10.6, Round To Integer(Divide(Global.k, 4), Down))), Value In Array(Array(5.75, 4.75, 3.4, 2.4), Modulo(Global.k, 4)), 12)), Multiply(Global.textScale, 0.75), Do Not Clip, Visible To and String, Color(Aqua), Default Visibility);
+        End;
+        Create In-World Text(If-Then-Else(Compare(Global.state, ==, 1), Global.P, Null), Custom String("OPTIONS  (left click next, right click back)"), Add(Global.orgBack, Vector(0, 1.7, 12)), Global.textScale, Do Not Clip, Visible To, Color(Orange), Default Visibility);
+        For Global Variable(k, 0, 10, 1);
+            Create In-World Text(If-Then-Else(Compare(Global.state, ==, 1), Global.P, Null), Value In Array(Array(If-Then-Else(Compare(Global.durI, >, 2), Value In Array(Array(Custom String("Time: Endless"), Custom String("Time: KovaaK's")), Subtract(Global.durI, 3)), Custom String("Time: {0}s", Value In Array(Global.durList, Global.durI))), Custom String("Size: {0}%", Value In Array(Global.pctList, Global.sizeI)), Custom String("Speed: {0}%", Value In Array(Global.pctList, Global.speedI)), Custom String("Sounds: {0}", If-Then-Else(Global.sound, Custom String("On"), Custom String("Off"))), Custom String("Countdown: {0}s", If-Then-Else(Global.quickStart, 1, 3)), Custom String("Bot: {0}", Value In Array(Global.botList, Global.botI)), Custom String("Air bot: {0}", Value In Array(Global.airList, Global.airI)), Custom String("Movement: {0}", If-Then-Else(Global.moveOn, Custom String("Unlocked"), Custom String("Locked"))), Custom String("Map outline: {0}", If-Then-Else(Global.outline, Custom String("On"), Custom String("Off"))), Custom String("Reset options")), Evaluate Once(Global.k)), Add(Global.orgBack, Vector(Subtract(8.4, Multiply(4.2, Modulo(Global.k, 5))), Subtract(1, Multiply(0.8, Round To Integer(Divide(Global.k, 5), Down))), 12)), Global.textScale, Do Not Clip, Visible To String and Color, If-Then-Else(Compare(Global.hover, ==, Add(Evaluate Once(Global.k), 30)), Color(Yellow), Color(Sky Blue)), Default Visibility);
+        End;
+        "Menu HUD"
+        Create HUD Text(If-Then-Else(Compare(Global.state, ==, 1), Global.P, Null), If-Then-Else((Global.P).resShown, Null, Custom String("hundred's aim trainer")), If-Then-Else(Compare(Global.hover, <, 0), Custom String("Aim at a scenario and shoot"), If-Then-Else(Compare(Global.hover, >=, 30), Value In Array(Global.optDesc, Subtract(Global.hover, 30)), If-Then-Else(Compare(Global.hover, ==, 20), Custom String("Left click: next page. Right click: previous page."), Value In Array(Global.descs, Value In Array(Global.spot, Add(Multiply(Global.page, 8), Global.hover)))))), If-Then-Else(And(Compare(Global.hover, >=, 0), Compare(Global.hover, <, 8)), Custom String("Best {0}  |  Runs {1}  |  Average {2}", Value In Array(Global.best, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Global.hover)), Multiply(Global.durI, Global.nSc))), Value In Array(Global.runs, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Global.hover)), Multiply(Global.durI, Global.nSc))), Round To Integer(Divide(Value In Array(Global.total, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Global.hover)), Multiply(Global.durI, Global.nSc))), Max(Value In Array(Global.runs, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Global.hover)), Multiply(Global.durI, Global.nSc))), 1)), To Nearest)), Custom String(" ")), Top, 9, Color(Orange), Color(White), Color(Gray), Visible To and String, Default Visibility);
+        "Countdown HUD"
+        Create HUD Text(If-Then-Else(Compare(Global.state, ==, 2), Global.P, Null), Round To Integer(Subtract(Global.startT, Total Time Elapsed), Up), Value In Array(Global.names, Global.scn), If-Then-Else((Global.P).timed, Custom String("{0} bots. Take them all down as fast as you can.", (Global.P).goal), Value In Array(Global.descs, Global.scn)), Top, 1, Color(Yellow), Color(White), Color(Gray), Visible To and String, Default Visibility);
+        "Run HUD"
+        Create HUD Text(If-Then-Else(Compare(Global.state, ==, 3), Global.P, Null), Custom String("{0}", If-Then-Else(And(Compare(Value In Array(Global.durList, Global.durI), !=, 9999), Not((Global.P).timed)), Round To Integer(Subtract(Global.endT, Total Time Elapsed), Up), Round To Integer(Subtract(Total Time Elapsed, Global.startT), Down))), Custom String("Score {0}   Best {1}", Round To Integer(If-Then-Else((Global.P).timed, Max(Subtract(Global.endT, Total Time Elapsed), 0), Multiply(Global.hitTime, 391.3043)), To Nearest), Value In Array(Global.best, Add(Global.scn, Multiply(Global.durI, Global.nSc)))), Custom String("On target {0}%", Round To Integer(Divide(Multiply(100, Global.hitTime), Max(Global.fireTime, 0.01)), To Nearest)), Top, 2, Color(White), Color(Yellow), Color(White), Visible To and String, Default Visibility);
+        Create HUD Text(If-Then-Else(Or(Compare(Global.state, ==, 3), Compare(Global.state, ==, 2)), Global.P, Null), Null, Null, Custom String("{0} {1}\n{2} Restart", Input Binding String(Button(Interact)), If-Then-Else(Compare(Value In Array(Global.durList, Global.durI), ==, 9999), Custom String("Finish"), Custom String("Menu")), Input Binding String(Button(Reload))), Left, 0, Color(White), Color(White), Color(Gray), Visible To and String, Default Visibility);
+        "Which bot, and its health"
+        Create Progress Bar HUD Text(If-Then-Else(And(Compare(Global.state, ==, 3), Compare((Global.P).goal, >, 0)), Global.P, Null), If-Then-Else(Global.alive, If-Then-Else(Compare(Value In Array(Global.bot, 18), >, 0), Max(Subtract(100, Divide(Multiply(100, Global.burnt), Value In Array(Global.bot, 18))), 0), Multiply(100, Subtract(1, Divide(Subtract(Total Time Elapsed, (Global.P).bornAt), Value In Array(Global.bot, 17))))), 0), If-Then-Else(Global.alive, Custom String("Bot {0} / {1}", Min(Add((Global.P).kills, 1), (Global.P).goal), (Global.P).goal), Custom String("Next: {0} / {1}", Min(Add((Global.P).kills, 1), (Global.P).goal), (Global.P).goal)), Top, 3, Color(Green), Color(White), Visible To and Values, Default Visibility);
+        "<debug>"
+        Create HUD Text(Global.P, Null, Null, Custom String("v9  time {0}  room {1} {2}", Total Time Elapsed, Global.roomH, Custom String("{0}\nscenario {1}  state {2}", (Global.P).onRoof, Global.scn, Custom String("{0}  walk {1}\nscale {2}", Global.state, Global.free, Custom String("{0}  you {1}  spot {2}", Multiply(Global.unit, 1000), Position Of(Global.P), Custom String("{0}\nbot {1}  moved {2}", Global.stand, Position Of(First Of(Global.bots)), Custom String("{0}  stuck {1}\nnext {2}", (Global.P).seenGo, (Global.P).stuckN, Custom String("{0}  turn {1}  dist {2}", Subtract(Global.stepAt, Global.now), Subtract(Global.turnAt, Global.now), Custom String("{0}\ngo {1}  speed {2}", Subtract(Global.distAt, Global.now), (Global.b).goMag, Custom String("{0}  tick {1}", (Global.b).goPct, Global.dt))))))))), Left, 5, Color(White), Color(White), Color(Gray), Visible To and String, Default Visibility);
+        "</debug>\nLast run, shown on top of the menu"
+        Create HUD Text(If-Then-Else(And(Compare(Global.state, ==, 1), (Global.P).resShown), Global.P, Null), If-Then-Else(And((Global.P).resStd, Compare((Global.P).resScore, >, (Global.P).resPrev)), Custom String("NEW BEST: {0}", (Global.P).resScore), Custom String("SCORE: {0}", (Global.P).resScore)), Custom String("{0}   |   Accuracy {1}%", Value In Array(Global.names, (Global.P).resScn), Round To Integer((Global.P).resAcc, To Nearest)), Custom String("{0}On target {1}s of {2}", If-Then-Else(Compare((Global.P).resGoal, >, 0), Custom String("{0} of {1} bots down in {2}s\n", (Global.P).resKills, (Global.P).resGoal, (Global.P).resTime), Custom String("")), Global.hitTime, Custom String("{0}s fired   Headshots {1}%\n{2}", Global.fireTime, Round To Integer(Divide(Multiply(100, (Global.P).crits), Max((Global.P).hits, 1)), To Nearest), Custom String("{0}\n{1} Play again", If-Then-Else((Global.P).resStd, Custom String("Last runs: {0}  {1}  {2}", First Of((Global.P).resLast), If-Then-Else(Compare(Count Of((Global.P).resLast), >, 1), Value In Array((Global.P).resLast, 1), Custom String("")), Custom String("{0}  {1}  {2}", If-Then-Else(Compare(Count Of((Global.P).resLast), >, 2), Value In Array((Global.P).resLast, 2), Custom String("")), If-Then-Else(Compare(Count Of((Global.P).resLast), >, 3), Value In Array((Global.P).resLast, 3), Custom String("")), If-Then-Else(Compare(Count Of((Global.P).resLast), >, 4), Value In Array((Global.P).resLast, 4), Custom String("")))), If-Then-Else(And((Global.P).resTimed, Compare((Global.P).resKills, <, (Global.P).resGoal)), Custom String("Time ran out before every bot was down"), Custom String("Custom size or speed, or endless time: this run doesn't count towards your best"))), Input Binding String(Button(Reload))))), Top, 4, Color(Yellow), Color(White), Color(White), Visible To and String, Default Visibility);
+    }
+}
+
+rule ("5. Main loop") {
+    event {
+        Ongoing - Global;
+    }
+    conditions {
+        Entity Exists(Global.P) == True;
+        Global.state != 0;
+    }
+    actions {
+        Wait(1, Ignore Condition);
+        Set Global Variable(lastT, Total Time Elapsed);
+        While(Entity Exists(Global.P));
+            Set Global Variable(now, Total Time Elapsed);
+            Set Global Variable(dt, Subtract(Global.now, Global.lastT));
+            Set Global Variable(lastT, Global.now);
+            Set Global Variable(fireWas, Global.fire);
+            Set Global Variable(altWas, Global.alt);
+            Set Global Variable(relWas, Global.rel);
+            Set Global Variable(useWas, Global.use);
+            Set Global Variable(fire, Is Button Held(Global.P, Button(Primary Fire)));
+            Set Global Variable(alt, Is Button Held(Global.P, Button(Secondary Fire)));
+            Set Global Variable(rel, Is Button Held(Global.P, Button(Reload)));
+            Set Global Variable(use, Is Button Held(Global.P, Button(Interact)));
+            Set Global Variable(eye, Eye Position(Global.P));
+            Set Global Variable(aim, Facing Direction Of(Global.P));
+            If(Compare(Global.now, >=, Global.locksAt));
+                Call Subroutine(applyLocks);
+            End;
+            If(Compare(Global.state, ==, 1));
+                Call Subroutine(menuTick);
+            Else If(Compare(Global.state, ==, 2));
+                Call Subroutine(countdownTick);
+            Else If(Compare(Global.state, ==, 3));
+                Call Subroutine(runTick);
+            End;
+            Wait(0.016, Ignore Condition);
+        End;
+    }
+}
+
+rule ("Subroutine applyLocks") {
+    event {
+        Subroutine;
+        applyLocks;
+    }
+    actions {
+        Set Global Variable(locksAt, Add(Global.now, 1));
+        If(Or(Compare(Global.state, ==, 3), Compare(Global.state, ==, 2)));
+            Allow Button(Global.P, Button(Primary Fire));
+        Else;
+            Disallow Button(Global.P, Button(Primary Fire));
+        End;
+        Disallow Button(Global.P, Button(Secondary Fire));
+        Disallow Button(Global.P, Button(Ability 1));
+        Disallow Button(Global.P, Button(Ability 2));
+        Disallow Button(Global.P, Button(Ultimate));
+        Disallow Button(Global.P, Button(Melee));
+        Disallow Button(Global.P, Button(Jump));
+        Disallow Button(Global.P, Button(Crouch));
+        Disallow Button(Global.P, Button(Reload));
+        Set Move Speed(Global.P, If-Then-Else(And(Global.free, Compare(Global.state, ==, 3)), If-Then-Else(Compare((Global.P).setPct, >, 0), (Global.P).setPct, (Global.P).speedPct), 0));
+        If(And(Compare(Distance Between(Position Of(Global.P), Global.stand), >, 0.5), Not(And(Global.free, Compare(Global.state, ==, 3)))));
+            Teleport(Global.P, Global.stand);
+        End;
+    }
+}
+
+rule ("Subroutine goMenu") {
+    event {
+        Subroutine;
+        goMenu;
+    }
+    actions {
+        Call Subroutine(unpin);
+        Destroy All Dummy Bots;
+        Set Gravity(Global.P, 100);
+        Set Global Variable(lift, 0);
+        Set Global Variable(free, False);
+        Set Global Variable(stand, Global.orgBack);
+        Call Subroutine(putPlayer);
+        Set Facing(Global.P, Vector(0, 0.15, 1), To World);
+        Set Global Variable(state, 1);
+        Set Global Variable(alive, False);
+        Destroy All Effects;
+        Set Global Variable(hover, -1);
+        Set Global Variable(locksAt, 0);
+        Set Player Variable(Global.P, lockAt, Add(Global.now, 0.3));
+    }
+}
+
+rule ("Subroutine menuTick") {
+    event {
+        Subroutine;
+        menuTick;
+    }
+    actions {
+        "The roof turned out to be deadly: build the menu again, inside"
+        If(And((Global.P).onRoof, Is Dead(Global.P)));
+            Set Player Variable(Global.P, onRoof, False);
+            Set Global Variable(orgBack, (Global.P).inBack);
+            Set Global Variable(stand, Global.orgBack);
+            Destroy All In-World Text;
+            Destroy All HUD Text;
+            Set Global Variable(built, False);
+            Resurrect(Global.P);
+            Teleport(Global.P, Global.stand);
+            Abort;
+        End;
+        "Reload plays the last scenario again"
+        If(And(And(And(Global.rel, Not(Global.relWas)), (Global.P).resShown), Compare(Global.now, >=, (Global.P).lockAt)));
+            Set Global Variable(scn, (Global.P).resScn);
+            Call Subroutine(startRun);
+            Abort;
+        End;
+        "Where the crosshair crosses the menu wall"
+        Set Global Variable(hover, -1);
+        If(Compare(Z Component Of(Global.aim), >, 0.1));
+            Set Global Variable(hx, Add(Subtract(X Component Of(Global.eye), X Component Of(Global.orgBack)), Divide(Multiply(X Component Of(Global.aim), Subtract(Add(Z Component Of(Global.orgBack), 12), Z Component Of(Global.eye))), Z Component Of(Global.aim))));
+            Set Global Variable(hy, Add(Subtract(Y Component Of(Global.eye), Y Component Of(Global.orgBack)), Divide(Multiply(Y Component Of(Global.aim), Subtract(Add(Z Component Of(Global.orgBack), 12), Z Component Of(Global.eye))), Z Component Of(Global.aim))));
+            If(And(And(And(Compare(Round To Integer(Divide(Count Of(Global.spot), 8), Up), >, 1), Compare(Global.hy, >, 6.55)), Compare(Global.hy, <, 8)), Compare(Absolute Value(Global.hx), <, 3.6)));
+                Set Global Variable(hover, 20);
+            Else If(And(And(Compare(Global.hy, >, 2.1), Compare(Global.hy, <, 6.55)), Compare(Absolute Value(Global.hx), <=, 10.4)));
+                Set Global Variable(hover, Add(If-Then-Else(Compare(Global.hy, >, 5.5), 0, If-Then-Else(Compare(Global.hy, >, 4.3), 1, If-Then-Else(Compare(Global.hy, >, 3.15), 2, 3))), If-Then-Else(Compare(Global.hx, <, 0), 4, 0)));
+                If(Compare(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Global.hover)), <, 0));
+                    Set Global Variable(hover, -1);
+                End;
+            Else If(And(And(Compare(Global.hy, >, -0.2), Compare(Global.hy, <, 1.4)), Compare(Absolute Value(Global.hx), <=, 10.5)));
+                Set Global Variable(hover, Add(Add(30, If-Then-Else(Compare(Global.hy, >, 0.6), 0, 5)), Round To Integer(Divide(Subtract(8.4, Global.hx), 4.2), To Nearest)));
+                If(Compare(Global.hover, >, 39));
+                    Set Global Variable(hover, -1);
+                End;
+            End;
+        End;
+        Abort If(Or(Compare(Global.now, <, (Global.P).lockAt), Compare(Global.hover, <, 0)));
+        Set Global Variable(step, 0);
+        If(And(Global.fire, Not(Global.fireWas)));
+            Set Global Variable(step, 1);
+        Else If(And(Global.alt, Not(Global.altWas)));
+            Set Global Variable(step, -1);
+        End;
+        Abort If(Compare(Global.step, ==, 0));
+        If(Global.sound);
+            Play Effect(Global.P, Buff Impact Sound, Color(White), Global.P, 40);
+        End;
+        If(Compare(Global.hover, ==, 20));
+            Set Global Variable(page, Modulo(Add(Add(Global.page, Global.step), Round To Integer(Divide(Count Of(Global.spot), 8), Up)), Round To Integer(Divide(Count Of(Global.spot), 8), Up)));
+            Set Player Variable(Global.P, lockAt, Add(Global.now, 0.2));
+            Abort;
+        End;
+        If(Compare(Global.hover, <, 8));
+            Set Global Variable(scn, Value In Array(Global.spot, Add(Multiply(Global.page, 8), Global.hover)));
+            Call Subroutine(startRun);
+            Abort;
+        End;
+        If(Compare(Global.hover, ==, 30));
+            Set Global Variable(durI, Modulo(Add(Add(Global.durI, Global.step), 5), 5));
+        Else If(Compare(Global.hover, ==, 31));
+            Set Global Variable(sizeI, Modulo(Add(Add(Global.sizeI, Global.step), 6), 6));
+        Else If(Compare(Global.hover, ==, 32));
+            Set Global Variable(speedI, Modulo(Add(Add(Global.speedI, Global.step), 6), 6));
+        Else If(Compare(Global.hover, ==, 33));
+            Set Global Variable(sound, Not(Global.sound));
+        Else If(Compare(Global.hover, ==, 34));
+            Set Global Variable(quickStart, Not(Global.quickStart));
+        Else If(Compare(Global.hover, ==, 35));
+            Set Global Variable(botI, Modulo(Add(Add(Global.botI, Global.step), Count Of(Global.botList)), Count Of(Global.botList)));
+        Else If(Compare(Global.hover, ==, 36));
+            Set Global Variable(airI, Modulo(Add(Add(Global.airI, Global.step), Count Of(Global.airList)), Count Of(Global.airList)));
+        Else If(Compare(Global.hover, ==, 37));
+            Set Global Variable(moveOn, Not(Global.moveOn));
+        Else If(Compare(Global.hover, ==, 38));
+            Set Global Variable(outline, Not(Global.outline));
+        Else;
+            Call Subroutine(loadDefs);
+            Set Global Variable(quickStart, Value In Array(Global.defs, 8));
+        End;
+    }
+}
+
+rule ("Subroutine loadDefs") {
+    event {
+        Subroutine;
+        loadDefs;
+    }
+    actions {
+        Set Global Variable(durI, First Of(Global.defs));
+        Set Global Variable(sizeI, Value In Array(Global.defs, 1));
+        Set Global Variable(speedI, Value In Array(Global.defs, 2));
+        Set Global Variable(sound, Value In Array(Global.defs, 3));
+        Set Global Variable(botI, Value In Array(Global.defs, 4));
+        Set Global Variable(airI, Value In Array(Global.defs, 5));
+        Set Global Variable(outline, Value In Array(Global.defs, 6));
+        Set Global Variable(moveOn, Value In Array(Global.defs, 7));
+    }
+}
+
+rule ("Subroutine startRun") {
+    event {
+        Subroutine;
+        startRun;
+    }
+    actions {
+        Set Player Variable(Global.P, keepBot, And(Compare(Global.scn, ==, (Global.P).lastScn), Entity Exists(First Of(Global.bots))));
+        Set Player Variable(Global.P, lastScn, Global.scn);
+        Set Global Variable(sc, Value In Array(Global.scen, Global.scn));
+        If(Not((Global.P).keepBot));
+            Destroy All Dummy Bots;
+            Set Global Variable(bots, Empty Array);
+        End;
+        Set Player Variable(Global.P, hits, 0);
+        Set Player Variable(Global.P, crits, 0);
+        Set Global Variable(fireTime, 0);
+        Set Global Variable(hitTime, 0);
+        Set Global Variable(alive, False);
+        Set Global Variable(startT, Add(Global.now, If-Then-Else(Global.quickStart, 1, 3)));
+        Set Global Variable(pace, Divide(Value In Array(Global.pctList, Global.speedI), 100));
+        Set Global Variable(eyeH, Max(Subtract(Y Component Of(Eye Position(Global.P)), Y Component Of(Position Of(Global.P))), 1));
+        "The whole map goes inside the 40 x 40 m chamber, in the middle. One scale for everything, so all angles are the same as in KovaaK's"
+        Set Global Variable(pTmp, Value In Array(Global.sc, 10));
+        Set Global Variable(unit, Min(Min(0.0064, Divide(38.4, Max(Subtract(Value In Array(Global.pTmp, 1), First Of(Global.pTmp)), Subtract(Value In Array(Global.pTmp, 3), Value In Array(Global.pTmp, 2))))), Divide(Subtract(Global.roomH, 1.2), Add(First Of(Global.sc), Value In Array(Global.pTmp, 4)))));
+        Set Global Variable(lift, 0);
+        If(Compare(Divide(Subtract(Global.eyeH, 0.15), First Of(Global.sc)), >=, Multiply(Global.unit, 0.8)));
+            Modify Global Variable(unit, Min, Divide(Subtract(Global.eyeH, 0.15), First Of(Global.sc)));
+        Else;
+            "The ground is further down: float at the right height"
+            Set Global Variable(lift, Max(Subtract(Add(Multiply(First Of(Global.sc), Global.unit), 0.15), Global.eyeH), 0));
+        End;
+        Set Gravity(Global.P, If-Then-Else(Compare(Global.lift, >, 0), 0, 100));
+        Set Global Variable(stand, Add(Global.orgMid, Vector(Min(Max(Multiply(Multiply(-0.5, Add(First Of(Global.pTmp), Value In Array(Global.pTmp, 1))), Global.unit), -18), 18), Global.lift, Min(Max(Multiply(Multiply(-0.5, Add(Value In Array(Global.pTmp, 2), Value In Array(Global.pTmp, 3))), Global.unit), -18), 18))));
+        Set Global Variable(free, And(And(Global.moveOn, Compare(Global.lift, ==, 0)), Compare(Count Of(Value In Array(Global.sc, 11)), >, 0)));
+        If(Global.free);
+            Set Global Variable(pTmp, Mapped Array(Value In Array(Global.sc, 11), Multiply(Current Array Element, Global.unit)));
+            Set Player Variable(Global.P, area, Global.pTmp);
+            "As fast as in KovaaK's, or a normal walk if it doesn't say. Tiny cages: slower, or there's no time to stop"
+            Set Player Variable(Global.P, speedPct, Min(Max(Divide(Min(If-Then-Else(Compare(Value In Array(Global.pTmp, 5), >, 0), Value In Array(Global.pTmp, 5), 5.5), Divide(Min(Subtract(Value In Array(Global.pTmp, 1), First Of(Global.pTmp)), Subtract(Value In Array(Global.pTmp, 3), Value In Array(Global.pTmp, 2))), 0.2)), 0.055), 10), 300));
+        End;
+        Set Global Variable(wall, Mapped Array(Value In Array(Global.sc, 5), Multiply(Current Array Element, Global.unit)));
+        Set Global Variable(yawS, Sine From Radians(Value In Array(Value In Array(Global.sc, 5), 1)));
+        Set Global Variable(yawC, Cosine From Radians(Value In Array(Value In Array(Global.sc, 5), 1)));
+        Set Player Variable(Global.P, goal, If-Then-Else(Compare(Value In Array(Global.durList, Global.durI), ==, 1), Value In Array(Global.sc, 8), 0));
+        Set Player Variable(Global.P, timed, And(Compare((Global.P).goal, >, 0), Compare(Value In Array(Global.sc, 9), ==, 1)));
+        Set Player Variable(Global.P, kills, 0);
+        Set Player Variable(Global.P, waitTill, 0);
+        Set Player Variable(Global.P, nearWall, Or(Or(Or(Or(Global.free, Is True For Any(Value In Array(Global.sc, 4), Compare(Value In Array(Value In Array(Global.rows, Current Array Element), 27), >, 0))), Compare(Value In Array(Value In Array(Global.sc, 5), 9), <, 9)), Compare(Value In Array(Value In Array(Global.sc, 5), 10), >, -9)), Compare(Min(Min(Min(Value In Array(Global.wall, 3), Multiply(-1, Value In Array(Global.wall, 2))), Min(Value In Array(Global.wall, 5), Multiply(-1, Value In Array(Global.wall, 4)))), Value In Array(Global.wall, 6)), <, Multiply(Add(Value In Array(Global.sc, 1), 10), Global.unit))));
+        "<debug>"
+        Set Player Variable(Global.P, stuckN, 0);
+        Set Player Variable(Global.P, seenAt, 0);
+        Set Player Variable(Global.P, seenPos, Vector(0, 0, 0));
+        "</debug>"
+        Set Player Variable(Global.P, setPct, 0);
+        Set Global Variable(slotN, 0);
+        Set Player Variable(Global.P, beganAt, Global.now);
+        Call Subroutine(spawnTarget);
+        Destroy All Effects;
+        Call Subroutine(drawRoom);
+        Set Player Variable(Global.P, gunHits, 0);
+        Set Player Variable(Global.P, gunAt, 0);
+        Set Player Variable(Global.P, gunGap, 9);
+        Set Player Variable(Global.P, gapSum, 0);
+        Set Player Variable(Global.P, gapN, 0);
+        If((Global.P).keepBot);
+            Call Subroutine(unpin);
+            Set Player Variable(First Of(Global.bots), goMag, 0);
+            If(Compare(Value In Array(Global.sc, 2), ==, 1));
+                Teleport(First Of(Global.bots), Add(Global.stand, Vector(0, Subtract(0.05, Global.lift), Value In Array(Global.sP, 17))));
+            End;
+        Else;
+            Create Dummy Bot(If-Then-Else(And(Compare(Value In Array(Global.sc, 2), ==, 2), Compare(Global.curH, ==, 0)), Value In Array(Global.airList, Global.airI), Value In Array(Global.botList, Global.botI)), Opposite Team Of(Team Of(Global.P)), 0, Add(Global.stand, Vector(0, Add(0.05, If-Then-Else(Compare(Value In Array(Global.sc, 2), ==, 2), Max(Subtract(Add(Global.eyeH, Value In Array(Global.sP, 11)), 1), Multiply(-1, Global.lift)), Multiply(-1, Global.lift))), Value In Array(Global.sP, 17))), Backward);
+        End;
+        Set Global Variable(state, 2);
+        Set Global Variable(locksAt, 0);
+        Call Subroutine(putPlayer);
+        Call Subroutine(faceCentre);
+    }
+}
+
+rule ("Subroutine putPlayer") {
+    event {
+        Subroutine;
+        putPlayer;
+    }
+    actions {
+        Set Move Speed(Global.P, 0);
+        Teleport(Global.P, Global.stand);
+    }
+}
+
+rule ("Subroutine faceCentre") {
+    event {
+        Subroutine;
+        faceCentre;
+    }
+    actions {
+        Set Facing(Global.P, Vector(0, Value In Array(Global.sP, 11), Value In Array(Global.sP, 17)), To World);
+    }
+}
+
+rule ("Subroutine readTrack") {
+    event {
+        Subroutine;
+        readTrack;
+    }
+    actions {
+        Set Global Variable(qJ, Add(Multiply(Global.qA, 6), 5));
+        While(And(Compare(Global.qJ, >, Multiply(Global.qA, 6)), Compare(Value In Array(Global.sT, Global.qJ), >, Global.qT)));
+            Modify Global Variable(qJ, Subtract, 1);
+        End;
+        Set Global Variable(qX, Subtract(Global.qT, Value In Array(Global.sT, Global.qJ)));
+        Set Global Variable(qR, Min(Global.qX, Value In Array(Global.sR, Global.qJ)));
+        Set Global Variable(qV, Add(Add(Value In Array(Global.sP, Global.qJ), Multiply(Value In Array(Global.sV, Global.qJ), Global.qX)), Multiply(Multiply(Value In Array(Global.sA, Global.qJ), Global.qR), Subtract(Global.qX, Divide(Global.qR, 2)))));
+        Set Global Variable(qD, Add(Value In Array(Global.sV, Global.qJ), Multiply(Value In Array(Global.sA, Global.qJ), Global.qR)));
+    }
+}
+
+rule ("Subroutine addPiece") {
+    event {
+        Subroutine;
+        addPiece;
+    }
+    actions {
+        Set Global Variable(qJ, Multiply(Global.qA, 6));
+        For Global Variable(i, Global.qJ, Add(Global.qJ, 5), 1);
+            Set Global Variable At Index(sT, Global.i, Value In Array(Global.sT, Add(Global.i, 1)));
+            Set Global Variable At Index(sP, Global.i, Value In Array(Global.sP, Add(Global.i, 1)));
+            Set Global Variable At Index(sV, Global.i, Value In Array(Global.sV, Add(Global.i, 1)));
+            Set Global Variable At Index(sA, Global.i, Value In Array(Global.sA, Add(Global.i, 1)));
+            Set Global Variable At Index(sR, Global.i, Value In Array(Global.sR, Add(Global.i, 1)));
+        End;
+        Modify Global Variable(qJ, Add, 5);
+        Set Global Variable At Index(sT, Global.qJ, Global.nT);
+        Set Global Variable At Index(sP, Global.qJ, Global.nP);
+        Set Global Variable At Index(sV, Global.qJ, Global.qD);
+        If(Compare(Global.nAcc, >, 0));
+            Set Global Variable At Index(sA, Global.qJ, If-Then-Else(Compare(Global.nGoal, >, Global.qD), Global.nAcc, Multiply(-1, Global.nAcc)));
+            Set Global Variable At Index(sR, Global.qJ, Divide(Absolute Value(Subtract(Global.nGoal, Global.qD)), Global.nAcc));
+        Else;
+            Set Global Variable At Index(sV, Global.qJ, Global.nGoal);
+            Set Global Variable At Index(sA, Global.qJ, 0);
+            Set Global Variable At Index(sR, Global.qJ, 0);
+        End;
+    }
+}
+
+rule ("Subroutine spawnTarget") {
+    event {
+        Subroutine;
+        spawnTarget;
+    }
+    actions {
+        Set Global Variable(bot, Value In Array(Global.rows, If-Then-Else(Compare(Value In Array(Global.sc, 3), ==, 1), Random Value In Array(Value In Array(Global.sc, 4)), Value In Array(Value In Array(Global.sc, 4), Global.slotN))));
+        Set Global Variable(pat, Value In Array(Global.pats, Value In Array(Global.bot, 20)));
+        Set Global Variable(dTmp, Divide(Value In Array(Global.pctList, Global.sizeI), 100));
+        Set Global Variable(curR, Multiply(Multiply(First Of(Global.bot), Global.unit), Global.dTmp));
+        Set Global Variable(curH, Multiply(Multiply(Value In Array(Global.bot, 1), Global.unit), Global.dTmp));
+        Set Global Variable(nP, Multiply(Value In Array(Global.bot, 22), Global.unit));
+        Set Global Variable(sT, Mapped Array(Global.slots, Global.now));
+        Set Global Variable(sP, Mapped Array(Global.slots, If-Then-Else(Compare(Current Array Element, <, 6), 0, If-Then-Else(Compare(Current Array Element, <, 12), Global.nP, Multiply(Value In Array(Global.bot, 2), Global.unit)))));
+        Set Global Variable(sV, Mapped Array(Global.slots, 0));
+        Set Global Variable(sA, Mapped Array(Global.slots, 0));
+        Set Global Variable(sR, Mapped Array(Global.slots, 0));
+        Set Global Variable(burnt, 0);
+        Set Player Variable(Global.P, hitWas, Global.hitTime);
+        Set Player Variable(Global.P, bornAt, Global.now);
+        Set Global Variable(cen, Array(0, Add(Global.stand, Vector(0, Global.eyeH, 0)), Add(Global.stand, Vector(0, Global.eyeH, 0))));
+        Set Player Variable(Global.P, cenNext, Add(Global.now, 0.2));
+        Set Player Variable(Global.P, pushAt, 0);
+        Set Player Variable(Global.P, blocked, False);
+        Set Player Variable(Global.P, react, False);
+        Set Player Variable(Global.P, slideAt, 0);
+        Set Player Variable(Global.P, walkV, Vector(0, 0, 0));
+        Set Player Variable(Global.P, pin, Vector(0, Global.nP, Multiply(Value In Array(Global.bot, 2), Global.unit)));
+        Set Player Variable(Global.P, mul, 1);
+        Set Player Variable(Global.P, mulEnd, 0);
+        Set Player Variable(Global.P, dashing, False);
+        Set Player Variable(Global.P, landAt, 0);
+        Set Player Variable(Global.P, abLast, Global.now);
+        Set Player Variable(Global.P, tryAt, Add(Global.now, 0.2));
+        Set Player Variable(Global.P, abCh, Mapped Array(Array Slice(Global.abil, Value In Array(Global.bot, 26), Value In Array(Global.bot, 27)), Value In Array(Current Array Element, 5)));
+        Set Player Variable(Global.P, abAt, Mapped Array(Global.slots, 0));
+        Set Global Variable(alive, True);
+    }
+}
+
+rule ("Subroutine wakeTarget") {
+    event {
+        Subroutine;
+        wakeTarget;
+    }
+    actions {
+        Set Player Variable(Global.P, abLast, Global.now);
+        Set Player Variable(Global.P, tryAt, Global.now);
+        Set Player Variable(Global.P, bornAt, Global.now);
+        "the first change makes it go right, as in the files"
+        Set Global Variable(turn, 1);
+        Set Global Variable(stepAt, Add(Global.now, 0.1));
+        Set Global Variable(turnAt, Global.stepAt);
+        Set Global Variable(distAt, Global.stepAt);
+        Set Global Variable(vertAt, Global.stepAt);
+        Set Global Variable(radial, 0);
+        Set Player Variable(Global.P, resting, True);
+        Set Player Variable(Global.P, profAt, 0);
+        Set Global Variable(rising, Random Value In Array(Array(-1, 1)));
+        Set Global Variable(jet, 0);
+        Set Player Variable(Global.P, floored, False);
+    }
+}
+
+rule ("Subroutine steerTarget") {
+    event {
+        Subroutine;
+        steerTarget;
+    }
+    actions {
+        If(Compare(Count Of(Value In Array(Global.sc, 12)), >, 0));
+            Call Subroutine(pushMove);
+            Abort;
+        End;
+        If(Compare(Value In Array(Global.bot, 27), >, 0));
+            Call Subroutine(useMove);
+        End;
+        If(Or((Global.P).dashing, And(Compare(First Of(Global.wall), >, 0), (Global.P).nearWall)));
+            Call Subroutine(holdIn);
+        End;
+        "Left and right. While the distance changes, the turn speed is refreshed often"
+        If(Compare(Global.now, >=, Subtract(Global.stepAt, 0.1)));
+            If(Compare(Global.stepAt, >=, Subtract(Global.turnAt, 0.001)));
+                If(And(Compare(Value In Array(Global.pat, 6), ==, 1), Not((Global.P).resting)));
+                    Set Player Variable(Global.P, resting, True);
+                    Set Global Variable(turnAt, Add(Global.stepAt, Random Real(Value In Array(Global.pat, 4), Value In Array(Global.pat, 5))));
+                Else;
+                    Set Player Variable(Global.P, resting, False);
+                    Set Player Variable(Global.P, react, False);
+                    Modify Global Variable(turn, Multiply, -1);
+                    Call Subroutine(pickStrafe);
+                    Set Global Variable(turnAt, Add(Global.stepAt, Global.dTmp));
+                End;
+            End;
+            "Closer or further away, first so the turn speed below matches"
+            If(Compare(Global.stepAt, >=, Subtract(Global.distAt, 0.001)));
+                Set Global Variable(qA, 2);
+                Set Global Variable(qT, Global.stepAt);
+                Call Subroutine(readTrack);
+                Set Global Variable(dTmp, Divide(Global.qV, Global.unit));
+                If(Compare(Global.dTmp, >, Add(Value In Array(Global.pat, 9), 1)));
+                    Set Global Variable(radial, -1);
+                Else If(Compare(Global.dTmp, <, Subtract(Value In Array(Global.pat, 8), 1)));
+                    Set Global Variable(radial, 1);
+                Else If(And(Compare(Value In Array(Global.pat, 10), ==, 1), Compare(Value In Array(Global.pat, 9), >, Add(Value In Array(Global.pat, 8), 20))));
+                    Set Global Variable(radial, If-Then-Else(Compare(Global.radial, ==, 0), Random Value In Array(Array(-1, 1)), Multiply(-1, Global.radial)));
+                    If(Compare(Global.dTmp, >, Subtract(Value In Array(Global.pat, 9), 10)));
+                        Set Global Variable(radial, -1);
+                    Else If(Compare(Global.dTmp, <, Add(Value In Array(Global.pat, 8), 10)));
+                        Set Global Variable(radial, 1);
+                    End;
+                Else;
+                    Set Global Variable(radial, 0);
+                End;
+                Set Global Variable(nT, Global.stepAt);
+                Set Global Variable(nP, Global.qV);
+                Set Global Variable(nAcc, 0);
+                Set Global Variable(nGoal, Multiply(Multiply(Multiply(Multiply(Multiply(Global.radial, Value In Array(Global.bot, 3)), Global.pace), (Global.P).mul), Global.unit), If-Then-Else(Compare(Value In Array(Global.pat, 7), >, 0), 0.7071, 1)));
+                If(Compare(Global.radial, ==, 0));
+                    Set Global Variable(distAt, Add(Global.now, 9999));
+                Else;
+                    "Until it gets there, or until it changes its mind"
+                    Set Global Variable(distAt, Add(Global.stepAt, Max(0.03, Divide(Absolute Value(Subtract(If-Then-Else(Compare(Compare(Global.radial, <, 0), ==, Compare(Global.dTmp, >, Add(Value In Array(Global.pat, 9), 1))), Value In Array(Global.pat, 9), Value In Array(Global.pat, 8)), Global.dTmp)), Multiply(Multiply(Multiply(Value In Array(Global.bot, 3), Global.pace), (Global.P).mul), If-Then-Else(Compare(Value In Array(Global.pat, 7), >, 0), 0.7071, 1))))));
+                    If(And(Compare(Global.dTmp, <=, Add(Value In Array(Global.pat, 9), 1)), Compare(Global.dTmp, >=, Subtract(Value In Array(Global.pat, 8), 1))));
+                        Modify Global Variable(distAt, Min, Add(Global.stepAt, Random Real(Value In Array(Global.pat, 11), Value In Array(Global.pat, 12))));
+                    Else If(Compare(Value In Array(Global.pat, 10), ==, 1));
+                        Modify Global Variable(distAt, Add, Min(Random Real(Value In Array(Global.pat, 11), Value In Array(Global.pat, 12)), Divide(Multiply(Subtract(Value In Array(Global.pat, 9), Value In Array(Global.pat, 8)), 0.5), Multiply(Multiply(Value In Array(Global.bot, 3), Global.pace), (Global.P).mul))));
+                    End;
+                End;
+                If(Not(Or((Global.P).blocked, (Global.P).dashing)));
+                    Call Subroutine(addPiece);
+                End;
+            End;
+            Set Global Variable(qA, 2);
+            Set Global Variable(qT, Global.stepAt);
+            Call Subroutine(readTrack);
+            Set Global Variable(dTmp, Divide(Global.qV, Global.unit));
+            Set Global Variable(qA, 0);
+            Call Subroutine(readTrack);
+            Set Global Variable(nT, Global.stepAt);
+            Set Global Variable(nP, Global.qV);
+            Set Global Variable(nGoal, If-Then-Else((Global.P).resting, 0, Divide(Multiply(Multiply(Multiply(Multiply(Multiply(Global.turn, Value In Array(Global.bot, 3)), Global.pace), (Global.P).mul), Value In Array(Global.pat, 7)), If-Then-Else(Compare(Global.radial, !=, 0), 0.7071, 1)), Global.dTmp)));
+            Set Global Variable(nAcc, Divide(Multiply(If-Then-Else(And(And(Compare(Value In Array(Global.bot, 6), >=, 2), Compare(Global.jet, !=, 2)), Not((Global.P).floored)), Value In Array(Global.bot, 5), Value In Array(Global.bot, 4)), Global.pace), Global.dTmp));
+            If((Global.P).blocked);
+                Set Player Variable(Global.P, slideAt, Global.now);
+            Else If(Not((Global.P).dashing));
+                Call Subroutine(addPiece);
+            End;
+            Set Global Variable(stepAt, Min(Min(Global.turnAt, Global.distAt), If-Then-Else(Compare(Global.radial, !=, 0), Add(Global.stepAt, 0.15), Global.turnAt)));
+        End;
+        "Up and down"
+        Abort If(Compare(Value In Array(Global.bot, 6), ==, 0));
+        If(Compare(Value In Array(Global.bot, 6), ==, 1));
+            If(Compare(Global.now, >=, Subtract(Global.vertAt, 0.1)));
+                Modify Global Variable(rising, Multiply, -1);
+                Set Global Variable(qA, 1);
+                Set Global Variable(qT, Global.vertAt);
+                Call Subroutine(readTrack);
+                Set Global Variable(nT, Global.vertAt);
+                Set Global Variable(nP, Global.qV);
+                Set Global Variable(nGoal, Multiply(Multiply(If-Then-Else(Compare(Global.rising, >, 0), Value In Array(Global.bot, 9), Multiply(-1, Value In Array(Global.bot, 11))), Global.pace), Global.unit));
+                Set Global Variable(nAcc, Multiply(Multiply(If-Then-Else(Compare(Global.rising, >, 0), Value In Array(Global.bot, 10), Value In Array(Global.bot, 12)), Global.pace), Global.unit));
+                Call Subroutine(addPiece);
+                Modify Global Variable(vertAt, Add, Add(Random Real(Value In Array(Global.pat, 19), Value In Array(Global.pat, 20)), Random Real(Value In Array(Global.pat, 21), Value In Array(Global.pat, 22))));
+            End;
+        Else If(Compare(Value In Array(Global.bot, 6), ==, 2));
+            While(Compare(Global.now, >=, Subtract(Global.vertAt, 0.1)));
+                Call Subroutine(jetMove);
+            End;
+        Else;
+            While(Compare(Global.now, >=, Subtract(Global.vertAt, 0.1)));
+                Call Subroutine(jumpMove);
+            End;
+            Abort;
+        End;
+        "Floor and ceiling"
+        Set Global Variable(qA, 1);
+        Set Global Variable(qT, Add(Global.now, 0.1));
+        Call Subroutine(readTrack);
+        Set Global Variable(nP, If-Then-Else(Compare(Global.qD, <, 0), Multiply(Value In Array(Global.bot, 7), Global.unit), Min(Multiply(Value In Array(Global.bot, 8), Global.unit), Subtract(Subtract(Subtract(Subtract(Subtract(Global.roomH, Global.lift), Global.eyeH), Global.curR), Global.curH), 0.3))));
+        If(Compare(Multiply(Subtract(Global.qV, Global.nP), Global.qD), >, 0));
+            Set Player Variable(Global.P, floored, Compare(Global.qD, <, 0));
+            "Back up to the exact moment it touched"
+            Set Global Variable(nT, Max(Subtract(Global.qT, Divide(Subtract(Global.qV, Global.nP), Global.qD)), Value In Array(Global.sT, 11)));
+            Set Global Variable(qD, 0);
+            Set Global Variable(nGoal, 0);
+            Set Global Variable(nAcc, 0);
+            If(And(Compare(Global.jet, ==, 2), (Global.P).floored));
+                Set Player Variable(Global.P, floored, False);
+                Set Global Variable(nGoal, Multiply(Multiply(Value In Array(Global.bot, 15), Global.pace), Global.unit));
+                Set Global Variable(nAcc, Multiply(Multiply(Value In Array(Global.bot, 16), Global.pace), Global.unit));
+            End;
+            Call Subroutine(addPiece);
+        End;
+    }
+}
+
+rule ("Subroutine recentre") {
+    event {
+        Subroutine;
+        recentre;
+    }
+    actions {
+        Abort If(Or(Or(Compare(Global.now, <, (Global.P).cenNext), Compare(Value In Array(Global.sc, 2), ==, 1)), Compare(Count Of(Value In Array(Global.sc, 12)), >, 0)));
+        Set Global Variable(offT, Multiply(Subtract(Eye Position(Global.P), Value In Array(Global.cen, 2)), Vector(1, 0, 1)));
+        "(A piece that starts later than this is still waiting: next frame)"
+        Abort If(Or(Compare(Magnitude Of(Global.offT), <, 0.05), Compare(Max(Value In Array(Global.sT, 5), Value In Array(Global.sT, 17)), >, Add(Global.now, 0.1))));
+        Set Player Variable(Global.P, cenNext, Add(Global.now, 0.35));
+        Set Global Variable(qT, Add(Global.now, 0.1));
+        Set Global Variable(qA, 2);
+        Call Subroutine(readTrack);
+        Set Global Variable(dTmp, Global.qV);
+        Set Global Variable(hx, Global.qD);
+        Set Global Variable(qA, 0);
+        Call Subroutine(readTrack);
+        "Position and speed in the world, seen from the new spot"
+        Set Global Variable(pTmp, Vector(Multiply(Global.dTmp, Sine From Radians(Global.qV)), 0, Multiply(Global.dTmp, Cosine From Radians(Global.qV))));
+        Set Global Variable(hy, Multiply(Global.qD, Global.dTmp));
+        Set Global Variable(eye, Vector(Add(Multiply(Global.hx, Sine From Radians(Global.qV)), Multiply(Global.hy, Cosine From Radians(Global.qV))), 0, Subtract(Multiply(Global.hx, Cosine From Radians(Global.qV)), Multiply(Global.hy, Sine From Radians(Global.qV)))));
+        Set Global Variable(aim, Subtract(Global.pTmp, Global.offT));
+        If(Compare(Magnitude Of(Global.aim), <, 0.8));
+            Set Global Variable(aim, Facing Direction Of(Global.P));
+            Abort;
+        End;
+        Set Global Variable(nT, Global.qT);
+        Set Global Variable(nP, Add(Global.qV, Arctangent In Radians(Subtract(Multiply(Z Component Of(Global.pTmp), X Component Of(Global.aim)), Multiply(X Component Of(Global.pTmp), Z Component Of(Global.aim))), Dot Product(Global.pTmp, Global.aim))));
+        Set Global Variable(qD, Divide(Subtract(Multiply(X Component Of(Global.eye), Cosine From Radians(Global.nP)), Multiply(Z Component Of(Global.eye), Sine From Radians(Global.nP))), Magnitude Of(Global.aim)));
+        Set Global Variable(nGoal, Global.qD);
+        Set Global Variable(nAcc, 0);
+        Call Subroutine(addPiece);
+        Set Global Variable(qA, 2);
+        Set Global Variable(nP, Magnitude Of(Global.aim));
+        Set Global Variable(qD, If-Then-Else(Or(Or(Compare(Global.radial, !=, 0), (Global.P).blocked), (Global.P).dashing), Divide(Dot Product(Global.eye, Global.aim), Global.nP), 0));
+        Set Global Variable(nGoal, Global.qD);
+        Call Subroutine(addPiece);
+        Set Global Variable(cen, Array(Global.nT, Value In Array(Global.cen, 2), Add(Value In Array(Global.cen, 2), Global.offT)));
+        Set Global Variable(stepAt, Add(Global.nT, 0.03));
+        Set Global Variable(aim, Facing Direction Of(Global.P));
+        "Too close or too far now: react to it"
+        If(Or(Or(Compare(Divide(Global.nP, Global.unit), >, Add(Value In Array(Global.pat, 9), 1)), Compare(Divide(Global.nP, Global.unit), <, Subtract(Value In Array(Global.pat, 8), 1))), And(Compare(Global.radial, !=, 0), Compare(Value In Array(Global.pat, 10), ==, 0))));
+            Set Global Variable(distAt, Global.stepAt);
+        End;
+    }
+}
+
+rule ("Subroutine holdPlayer") {
+    event {
+        Subroutine;
+        holdPlayer;
+    }
+    actions {
+        Set Global Variable(pTmp, (Global.P).area);
+        Set Global Variable(offT, Subtract(Position Of(Global.P), Global.stand));
+        Set Global Variable(aim, Velocity Of(Global.P));
+        "Along the room's own axes"
+        Set Global Variable(hx, Add(Multiply(Z Component Of(Global.offT), Global.yawC), Multiply(X Component Of(Global.offT), Global.yawS)));
+        Set Global Variable(hy, Subtract(Multiply(X Component Of(Global.offT), Global.yawC), Multiply(Z Component Of(Global.offT), Global.yawS)));
+        Set Global Variable(qX, Add(Multiply(Z Component Of(Global.aim), Global.yawC), Multiply(X Component Of(Global.aim), Global.yawS)));
+        Set Global Variable(qR, Subtract(Multiply(X Component Of(Global.aim), Global.yawC), Multiply(Z Component Of(Global.aim), Global.yawS)));
+        "Where they're trying to walk, along the same axes"
+        Set Global Variable(aim, Multiply(Facing Direction Of(Global.P), Vector(1, 0, 1)));
+        Set Global Variable(aim, Add(Multiply(Normalize(Global.aim), Z Component Of(Throttle Of(Global.P))), Multiply(Normalize(Vector(Z Component Of(Global.aim), 0, Multiply(-1, X Component Of(Global.aim)))), X Component Of(Throttle Of(Global.P)))));
+        Set Global Variable(eye, Vector(Subtract(Multiply(X Component Of(Global.aim), Global.yawC), Multiply(Z Component Of(Global.aim), Global.yawS)), 0, Add(Multiply(Z Component Of(Global.aim), Global.yawC), Multiply(X Component Of(Global.aim), Global.yawS))));
+        Set Global Variable(nP, 0);
+        Set Global Variable(nGoal, 0);
+        "Slow down towards a wall, so they come to a stop at it. Along the wall they keep going"
+        Set Global Variable(dTmp, Multiply((Global.P).speedPct, 0.055));
+        Set Global Variable(qJ, If-Then-Else(Compare(Z Component Of(Global.eye), >, 0), Divide(Subtract(Value In Array(Global.pTmp, 1), Global.hx), 0.12), Divide(Subtract(Global.hx, First Of(Global.pTmp)), 0.12)));
+        If(And(Compare(Absolute Value(Z Component Of(Global.eye)), >, 0.05), Compare(Multiply(Absolute Value(Z Component Of(Global.eye)), Global.dTmp), >, Global.qJ)));
+            Set Global Variable(dTmp, Max(Divide(Max(Global.qJ, 0), Absolute Value(Z Component Of(Global.eye))), Multiply(Multiply(Absolute Value(X Component Of(Global.eye)), Global.dTmp), Min(Max(Add(0.6, Multiply(Global.qJ, 0.3)), 0), 0.6))));
+        End;
+        Set Global Variable(qJ, If-Then-Else(Compare(X Component Of(Global.eye), >, 0), Divide(Subtract(Value In Array(Global.pTmp, 3), Global.hy), 0.12), Divide(Subtract(Global.hy, Value In Array(Global.pTmp, 2)), 0.12)));
+        If(And(Compare(Absolute Value(X Component Of(Global.eye)), >, 0.05), Compare(Multiply(Absolute Value(X Component Of(Global.eye)), Global.dTmp), >, Global.qJ)));
+            Set Global Variable(dTmp, Max(Divide(Max(Global.qJ, 0), Absolute Value(X Component Of(Global.eye))), Multiply(Multiply(Absolute Value(Z Component Of(Global.eye)), Global.dTmp), Min(Max(Add(0.6, Multiply(Global.qJ, 0.3)), 0), 0.6))));
+        End;
+        "Round area: the same, towards the edge"
+        Set Global Variable(offT, Vector(Global.hy, 0, Global.hx));
+        Set Global Variable(qV, If-Then-Else(Compare(Magnitude Of(Global.offT), >, 0.1), Dot Product(Normalize(Global.offT), Global.eye), 0));
+        Set Global Variable(qJ, Divide(Subtract(Value In Array(Global.pTmp, 4), Magnitude Of(Global.offT)), 0.12));
+        If(And(Compare(Global.qV, >, 0.05), Compare(Multiply(Global.qV, Global.dTmp), >, Global.qJ)));
+            Set Global Variable(dTmp, Max(Divide(Max(Global.qJ, 0), Global.qV), Multiply(Multiply(Square Root(Max(Subtract(1, Multiply(Global.qV, Global.qV)), 0)), Global.dTmp), Min(Max(Add(0.6, Multiply(Global.qJ, 0.3)), 0), 0.6))));
+        End;
+        If(Or(Compare(Absolute Value(Subtract(Divide(Global.dTmp, 0.055), (Global.P).setPct)), >, 4), And(Compare(Divide(Global.dTmp, 0.055), <, 5), Compare((Global.P).setPct, >, 5))));
+            Set Player Variable(Global.P, setPct, Max(Divide(Global.dTmp, 0.055), 1));
+            Set Move Speed(Global.P, (Global.P).setPct);
+        End;
+        "Still about to go past it: a push back, at most ten times a second so pushes don't pile up"
+        If(Compare(Global.now, >=, (Global.P).pushAt));
+            If(Compare(Add(Global.hx, Multiply(Max(Global.qX, 0), 0.08)), >, Add(Value In Array(Global.pTmp, 1), 0.15)));
+                Set Global Variable(nP, Subtract(Multiply(-1, Max(Global.qX, 0)), Multiply(Max(Subtract(Global.hx, Value In Array(Global.pTmp, 1)), 0), 4)));
+            Else If(Compare(Add(Global.hx, Multiply(Min(Global.qX, 0), 0.08)), <, Subtract(First Of(Global.pTmp), 0.15)));
+                Set Global Variable(nP, Add(Multiply(-1, Min(Global.qX, 0)), Multiply(Max(Subtract(First Of(Global.pTmp), Global.hx), 0), 4)));
+            End;
+            If(Compare(Add(Global.hy, Multiply(Max(Global.qR, 0), 0.08)), >, Add(Value In Array(Global.pTmp, 3), 0.15)));
+                Set Global Variable(nGoal, Subtract(Multiply(-1, Max(Global.qR, 0)), Multiply(Max(Subtract(Global.hy, Value In Array(Global.pTmp, 3)), 0), 4)));
+            Else If(Compare(Add(Global.hy, Multiply(Min(Global.qR, 0), 0.08)), <, Subtract(Value In Array(Global.pTmp, 2), 0.15)));
+                Set Global Variable(nGoal, Add(Multiply(-1, Min(Global.qR, 0)), Multiply(Max(Subtract(Value In Array(Global.pTmp, 2), Global.hy), 0), 4)));
+            End;
+            Set Global Variable(qV, Divide(Add(Multiply(Global.hx, Global.qX), Multiply(Global.hy, Global.qR)), Max(Magnitude Of(Global.offT), 0.01)));
+            If(Compare(Add(Magnitude Of(Global.offT), Multiply(Max(Global.qV, 0), 0.08)), >, Add(Value In Array(Global.pTmp, 4), 0.15)));
+                Set Global Variable(qV, Add(Max(Global.qV, 0), Multiply(Max(Subtract(Magnitude Of(Global.offT), Value In Array(Global.pTmp, 4)), 0), 4)));
+                Set Global Variable(nP, Divide(Multiply(Multiply(-1, Global.qV), Global.hx), Max(Magnitude Of(Global.offT), 0.01)));
+                Set Global Variable(nGoal, Divide(Multiply(Multiply(-1, Global.qV), Global.hy), Max(Magnitude Of(Global.offT), 0.01)));
+            End;
+        End;
+        Set Global Variable(offT, Subtract(Position Of(Global.P), Global.stand));
+        "Way out, or fell: put back at the edge"
+        If(Or(Or(Or(Or(Or(Compare(Global.hx, >, Add(Value In Array(Global.pTmp, 1), 0.7)), Compare(Global.hx, <, Subtract(First Of(Global.pTmp), 0.7))), Compare(Global.hy, >, Add(Value In Array(Global.pTmp, 3), 0.7))), Compare(Global.hy, <, Subtract(Value In Array(Global.pTmp, 2), 0.7))), Compare(Magnitude Of(Global.offT), >, Add(Value In Array(Global.pTmp, 4), 0.7))), Compare(Absolute Value(Y Component Of(Global.offT)), >, 1.5)));
+            Set Global Variable(hx, Multiply(Min(Max(Global.hx, First Of(Global.pTmp)), Value In Array(Global.pTmp, 1)), Min(1, Divide(Value In Array(Global.pTmp, 4), Max(Magnitude Of(Global.offT), 0.01)))));
+            Set Global Variable(hy, Multiply(Min(Max(Global.hy, Value In Array(Global.pTmp, 2)), Value In Array(Global.pTmp, 3)), Min(1, Divide(Value In Array(Global.pTmp, 4), Max(Magnitude Of(Global.offT), 0.01)))));
+            Teleport(Global.P, Add(Global.stand, Vector(Add(Multiply(Global.hy, Global.yawC), Multiply(Global.hx, Global.yawS)), 0, Subtract(Multiply(Global.hx, Global.yawC), Multiply(Global.hy, Global.yawS)))));
+        Else If(Compare(Add(Absolute Value(Global.nP), Absolute Value(Global.nGoal)), >, 0.05));
+            Set Player Variable(Global.P, pushAt, Add(Global.now, 0.1));
+            Set Global Variable(aim, Vector(Add(Multiply(Global.nGoal, Global.yawC), Multiply(Global.nP, Global.yawS)), 0, Subtract(Multiply(Global.nP, Global.yawC), Multiply(Global.nGoal, Global.yawS))));
+            Apply Impulse(Global.P, Global.aim, Magnitude Of(Global.aim), To World, Incorporate Contrary Motion);
+        End;
+        Set Global Variable(aim, Facing Direction Of(Global.P));
+    }
+}
+
+rule ("Subroutine hitWalls") {
+    event {
+        Subroutine;
+        hitWalls;
+    }
+    actions {
+        Set Global Variable(hx, Add(Multiply(Z Component Of(Global.pTmp), Global.yawC), Multiply(X Component Of(Global.pTmp), Global.yawS)));
+        Set Global Variable(hy, Subtract(Multiply(X Component Of(Global.pTmp), Global.yawC), Multiply(Z Component Of(Global.pTmp), Global.yawS)));
+        Set Global Variable(nP, Magnitude Of(Global.pTmp));
+        "How far into each wall: far, near, right, left, round, and the two that point at the player"
+        Set Global Variable(eye, Array(Subtract(Global.hx, Value In Array(Global.wall, 3)), Subtract(Value In Array(Global.wall, 2), Global.hx), Subtract(Global.hy, Value In Array(Global.wall, 5)), Subtract(Value In Array(Global.wall, 4), Global.hy), Subtract(Global.nP, Value In Array(Global.wall, 6)), Multiply(Subtract(Arctangent In Radians(X Component Of(Global.pTmp), Z Component Of(Global.pTmp)), Value In Array(Value In Array(Global.sc, 5), 9)), Global.nP), Multiply(Subtract(Value In Array(Value In Array(Global.sc, 5), 10), Arctangent In Radians(X Component Of(Global.pTmp), Z Component Of(Global.pTmp))), Global.nP)));
+        Abort If(Compare(Add(Max(Max(Max(First Of(Global.eye), Value In Array(Global.eye, 1)), Max(Value In Array(Global.eye, 2), Value In Array(Global.eye, 3))), Max(Value In Array(Global.eye, 4), Max(Value In Array(Global.eye, 5), Value In Array(Global.eye, 6)))), Global.qR), <, -0.03));
+        "Twice, for corners"
+        For Global Variable(step, 0, 14, 1);
+            If(Compare(Add(Value In Array(Global.eye, Modulo(Global.step, 7)), Global.qR), >=, -0.03));
+                Set Global Variable(aim, Value In Array(Array(Vector(Global.yawS, 0, Global.yawC), Vector(Multiply(-1, Global.yawS), 0, Multiply(-1, Global.yawC)), Vector(Global.yawC, 0, Multiply(-1, Global.yawS)), Vector(Multiply(-1, Global.yawC), 0, Global.yawS), Normalize(Global.pTmp), Normalize(Vector(Z Component Of(Global.pTmp), 0, Multiply(-1, X Component Of(Global.pTmp)))), Normalize(Vector(Multiply(-1, Z Component Of(Global.pTmp)), 0, X Component Of(Global.pTmp)))), Modulo(Global.step, 7)));
+                If(Compare(Dot Product(Global.goV, Global.aim), >, 0.001));
+                    Modify Global Variable(goV, Subtract, Multiply(Global.aim, Add(Dot Product(Global.goV, Global.aim), Multiply(Max(Add(Value In Array(Global.eye, Modulo(Global.step, 7)), Global.qR), 0), Global.qX))));
+                End;
+            End;
+        End;
+        Set Global Variable(aim, Facing Direction Of(Global.P));
+    }
+}
+
+rule ("Subroutine holdIn") {
+    event {
+        Subroutine;
+        holdIn;
+    }
+    actions {
+        Abort If(And(Or((Global.P).blocked, (Global.P).dashing), Compare(Global.now, <, (Global.P).slideAt)));
+        Set Global Variable(nT, Max(Add(Global.now, 0.1), Add(Max(Value In Array(Global.sT, 5), Value In Array(Global.sT, 17)), 0.001)));
+        If(And((Global.P).dashing, Compare(Add(Global.now, 0.1), >=, (Global.P).dashTo)));
+            "The dash is over, exactly on time. Some of its speed is left"
+            Set Global Variable(nT, Max((Global.P).dashTo, Add(Max(Value In Array(Global.sT, 5), Value In Array(Global.sT, 17)), 0.001)));
+            Set Player Variable(Global.P, dashing, False);
+            Set Player Variable(Global.P, blocked, False);
+            Set Global Variable(qT, Global.nT);
+            Set Global Variable(nAcc, 0);
+            Set Global Variable(qA, 2);
+            Call Subroutine(readTrack);
+            Set Global Variable(nP, Global.qV);
+            Set Global Variable(nGoal, Multiply(Global.qD, (Global.P).dashEnd));
+            Call Subroutine(addPiece);
+            Set Global Variable(qA, 0);
+            Call Subroutine(readTrack);
+            Set Global Variable(nP, Global.qV);
+            Set Global Variable(nGoal, Multiply(Global.qD, (Global.P).dashEnd));
+            Call Subroutine(addPiece);
+            Set Global Variable(stepAt, Add(Global.nT, 0.001));
+            Set Global Variable(distAt, Global.stepAt);
+            Abort;
+        End;
+        Set Global Variable(qT, Global.nT);
+        Set Global Variable(qA, 2);
+        Call Subroutine(readTrack);
+        Set Global Variable(dTmp, Global.qV);
+        Set Global Variable(nGoal, Global.qD);
+        Set Global Variable(qA, 0);
+        Call Subroutine(readTrack);
+        "Its speed on the path it's on. Against a wall: what it would do without the wall"
+        If((Global.P).blocked);
+            Set Global Variable(nGoal, Multiply(Multiply(Multiply(Multiply(Multiply(Global.radial, Value In Array(Global.bot, 3)), Global.pace), (Global.P).mul), Global.unit), If-Then-Else(Compare(Value In Array(Global.pat, 7), >, 0), 0.7071, 1)));
+            Set Global Variable(qD, If-Then-Else((Global.P).resting, 0, Divide(Multiply(Multiply(Multiply(Multiply(Multiply(Multiply(Global.turn, Value In Array(Global.bot, 3)), Global.pace), (Global.P).mul), Global.unit), Value In Array(Global.pat, 7)), If-Then-Else(Compare(Global.radial, !=, 0), 0.7071, 1)), Global.dTmp)));
+        End;
+        Set Global Variable(pTmp, Multiply(Vector(Sine From Radians(Global.qV), 0, Cosine From Radians(Global.qV)), Global.dTmp));
+        Set Global Variable(offT, Add(Multiply(Multiply(Vector(Cosine From Radians(Global.qV), 0, Multiply(-1, Sine From Radians(Global.qV))), Global.qD), Global.dTmp), Multiply(Vector(Sine From Radians(Global.qV), 0, Cosine From Radians(Global.qV)), Global.nGoal)));
+        If((Global.P).dashing);
+            Set Global Variable(offT, (Global.P).dashV);
+        End;
+        Set Global Variable(goV, Global.offT);
+        If(Global.free);
+            Modify Global Variable(pTmp, Add, Multiply(Subtract(Value In Array(Global.cen, 2), Global.stand), Vector(1, 0, 1)));
+        End;
+        Set Global Variable(qR, Global.curR);
+        Set Global Variable(qX, If-Then-Else((Global.P).blocked, 5, 0));
+        If(And(Compare(First Of(Global.wall), >, 0), (Global.P).nearWall));
+            Call Subroutine(hitWalls);
+        End;
+        If(And(Not((Global.P).dashing), Compare(Distance Between(Global.goV, Global.offT), <, 0.01)));
+            If((Global.P).blocked);
+                "Nothing in the way any more: back to its own path"
+                Set Player Variable(Global.P, blocked, False);
+                Set Player Variable(Global.P, react, False);
+                Set Global Variable(qA, 2);
+                Call Subroutine(readTrack);
+                Set Global Variable(nP, Global.qV);
+                Set Global Variable(qD, Global.nGoal);
+                Set Global Variable(nAcc, 0);
+                Call Subroutine(addPiece);
+                Set Global Variable(stepAt, Add(Global.nT, 0.001));
+            End;
+            Abort;
+        End;
+        "Turns around after a moment, if this bot does that"
+        If(And(And(And(Not((Global.P).dashing), Compare(Value In Array(Global.bot, 23), >, 0)), Not((Global.P).react)), Compare(Magnitude Of(Global.goV), <, Multiply(Value In Array(Global.bot, 23), Magnitude Of(Global.offT)))));
+            Set Player Variable(Global.P, react, True);
+            Modify Global Variable(turnAt, Min, Add(Global.nT, Random Real(Value In Array(Global.bot, 24), Value In Array(Global.bot, 25))));
+            If(And(And(Compare(Global.radial, !=, 0), Compare(Value In Array(Global.pat, 10), ==, 1)), Compare(Multiply(Global.radial, Dot Product(Subtract(Global.offT, Global.goV), Vector(Sine From Radians(Global.qV), 0, Cosine From Radians(Global.qV)))), >, 0.1)));
+                Modify Global Variable(distAt, Min, Global.turnAt);
+            End;
+            Set Global Variable(stepAt, Max(Min(Global.stepAt, Global.turnAt), Add(Global.nT, 0.001)));
+        End;
+        If(Not(Or((Global.P).blocked, (Global.P).dashing)));
+            "Just touched it: go back to that moment. (dTmp: how far too far)"
+            Set Player Variable(Global.P, blocked, True);
+            Set Global Variable(nT, Max(Subtract(Global.nT, Divide(Max(Add(Max(Max(Max(First Of(Global.eye), Value In Array(Global.eye, 1)), Max(Value In Array(Global.eye, 2), Value In Array(Global.eye, 3))), Max(Value In Array(Global.eye, 4), Max(Value In Array(Global.eye, 5), Value In Array(Global.eye, 6)))), Global.curR), 0), Max(Distance Between(Global.goV, Global.offT), 0.1))), Add(Max(Value In Array(Global.sT, 5), Value In Array(Global.sT, 17)), 0.001)));
+        End;
+        Set Player Variable(Global.P, slideAt, Add(Global.now, If-Then-Else((Global.P).dashing, 0.04, 0.05)));
+        "The new path: around the player, and towards or away from them"
+        Set Global Variable(qT, Global.nT);
+        Set Global Variable(qA, 2);
+        Call Subroutine(readTrack);
+        Set Global Variable(dTmp, Global.qV);
+        Set Global Variable(nP, Global.qV);
+        Set Global Variable(qA, 0);
+        Call Subroutine(readTrack);
+        Set Global Variable(pTmp, Vector(Sine From Radians(Global.qV), 0, Cosine From Radians(Global.qV)));
+        Set Global Variable(qA, 2);
+        Set Global Variable(qD, Dot Product(Global.goV, Global.pTmp));
+        Set Global Variable(nGoal, Global.qD);
+        Set Global Variable(nAcc, 0);
+        Call Subroutine(addPiece);
+        Set Global Variable(qA, 0);
+        Set Global Variable(nP, Global.qV);
+        Set Global Variable(qD, Divide(Subtract(Multiply(X Component Of(Global.goV), Z Component Of(Global.pTmp)), Multiply(Z Component Of(Global.goV), X Component Of(Global.pTmp))), Global.dTmp));
+        Set Global Variable(nGoal, Global.qD);
+        Call Subroutine(addPiece);
+    }
+}
+
+rule ("Subroutine drawRoom") {
+    event {
+        Subroutine;
+        drawRoom;
+    }
+    actions {
+        Abort If(Or(Not(Global.outline), Compare(First Of(Global.wall), <=, 0)));
+        For Global Variable(step, 0, Count Of(Value In Array(Global.sc, 6)), 1);
+            Set Global Variable(dTmp, Value In Array(Value In Array(Global.sc, 6), Global.step));
+            "From one corner to the next, or from floor to ceiling. Corners go around: right near, right far, left far, left near"
+            Set Global Variable(i, Modulo(Global.dTmp, 4));
+            Set Global Variable(qJ, If-Then-Else(Compare(Global.dTmp, >=, 8), Global.i, Modulo(Add(Global.i, 1), 4)));
+            Set Global Variable(hx, Value In Array(Array(Value In Array(Global.wall, 2), Value In Array(Global.wall, 3), Value In Array(Global.wall, 3), Value In Array(Global.wall, 2)), Global.i));
+            Set Global Variable(hy, Value In Array(Array(Value In Array(Global.wall, 4), Value In Array(Global.wall, 4), Value In Array(Global.wall, 5), Value In Array(Global.wall, 5)), Global.i));
+            Set Global Variable(qX, Value In Array(Array(Value In Array(Global.wall, 2), Value In Array(Global.wall, 3), Value In Array(Global.wall, 3), Value In Array(Global.wall, 2)), Global.qJ));
+            Set Global Variable(qR, Value In Array(Array(Value In Array(Global.wall, 4), Value In Array(Global.wall, 4), Value In Array(Global.wall, 5), Value In Array(Global.wall, 5)), Global.qJ));
+            Set Global Variable(pTmp, Vector(Add(Multiply(Global.hy, Global.yawC), Multiply(Global.hx, Global.yawS)), If-Then-Else(Or(Compare(Global.dTmp, <, 4), Compare(Global.dTmp, >=, 8)), Value In Array(Global.wall, 7), Min(Value In Array(Global.wall, 8), Subtract(Subtract(Subtract(Global.roomH, Global.lift), Global.eyeH), 0.1))), Subtract(Multiply(Global.hx, Global.yawC), Multiply(Global.hy, Global.yawS))));
+            Set Global Variable(offT, Vector(Add(Multiply(Global.qR, Global.yawC), Multiply(Global.qX, Global.yawS)), If-Then-Else(Compare(Global.dTmp, <, 4), Value In Array(Global.wall, 7), Min(Value In Array(Global.wall, 8), Subtract(Subtract(Subtract(Global.roomH, Global.lift), Global.eyeH), 0.1))), Subtract(Multiply(Global.qX, Global.yawC), Multiply(Global.qR, Global.yawS))));
+            If(Or(Or(Compare(Global.dTmp, <, 4), Compare(Global.dTmp, >=, 8)), Compare(Value In Array(Global.wall, 8), <=, Subtract(Subtract(Global.roomH, Global.lift), Global.eyeH))));
+                Create Beam Effect(Global.P, Grapple Beam, Add(Add(Global.stand, Vector(0, Global.eyeH, 0)), Global.pTmp), Add(Add(Global.stand, Vector(0, Global.eyeH, 0)), Global.offT), Color(Sky Blue), None);
+            End;
+        End;
+        For Global Variable(step, 0, 2, 1);
+            Set Global Variable(dTmp, Value In Array(Value In Array(Global.sc, 5), Value In Array(Array(10, 9), Global.step)));
+            If(Compare(Absolute Value(Global.dTmp), <, 9));
+                Set Global Variable(pTmp, Add(Add(Global.stand, Multiply(Multiply(Vector(Sine From Radians(Global.dTmp), 0, Cosine From Radians(Global.dTmp)), 300), Global.unit)), Vector(0, Add(Global.eyeH, Value In Array(Global.wall, 7)), 0)));
+                Set Global Variable(offT, Add(Add(Global.stand, Multiply(Multiply(Vector(Sine From Radians(Global.dTmp), 0, Cosine From Radians(Global.dTmp)), Value In Array(Global.sc, 1)), Global.unit)), Vector(0, Add(Global.eyeH, Value In Array(Global.wall, 7)), 0)));
+                Create Beam Effect(Global.P, Grapple Beam, Global.pTmp, Global.offT, Color(Sky Blue), None);
+                Create Beam Effect(Global.P, Grapple Beam, Add(Global.pTmp, Vector(0, 4, 0)), Add(Global.offT, Vector(0, 4, 0)), Color(Sky Blue), None);
+                Create Beam Effect(Global.P, Grapple Beam, Global.pTmp, Add(Global.pTmp, Vector(0, 4, 0)), Color(Sky Blue), None);
+                Create Beam Effect(Global.P, Grapple Beam, Global.offT, Add(Global.offT, Vector(0, 4, 0)), Color(Sky Blue), None);
+            End;
+        End;
+        If(Compare(Value In Array(Global.wall, 6), <, 25));
+            For Global Variable(step, 0, 48, 1);
+                Set Global Variable(i, Multiply(15, Modulo(Global.step, 24)));
+                Set Global Variable(pTmp, Multiply(Vector(Sine From Degrees(Global.i), 0, Cosine From Degrees(Global.i)), Value In Array(Global.wall, 6)));
+                Set Global Variable(offT, Multiply(Vector(Sine From Degrees(Add(Global.i, 15)), 0, Cosine From Degrees(Add(Global.i, 15))), Value In Array(Global.wall, 6)));
+                Set Global Variable(dTmp, Add(Global.eyeH, If-Then-Else(Compare(Global.step, <, 24), Value In Array(Global.wall, 7), Value In Array(Global.wall, 8))));
+                If(Compare(Add(Global.dTmp, Global.lift), <, Global.roomH));
+                    Create Beam Effect(Global.P, Grapple Beam, Add(Add(Global.stand, Vector(0, Global.dTmp, 0)), Global.pTmp), Add(Add(Global.stand, Vector(0, Global.dTmp, 0)), Global.offT), Color(Sky Blue), None);
+                End;
+            End;
+        End;
+    }
+}
+
+rule ("Subroutine pushMove") {
+    event {
+        Subroutine;
+        pushMove;
+    }
+    actions {
+        If(Compare(Global.now, >=, Global.turnAt));
+            Modify Global Variable(turn, Multiply, -1);
+            Set Global Variable(stepAt, Global.now);
+            Call Subroutine(pickStrafe);
+            Set Global Variable(turnAt, Add(Global.now, Global.dTmp));
+        End;
+        Set Global Variable(pTmp, Multiply(Subtract(Subtract(Position Of(Global.P), Global.stand), (Global.P).pin), Vector(1, 0, 1)));
+        Set Global Variable(dTmp, Divide(Magnitude Of(Global.pTmp), Global.unit));
+        If(Compare(Global.now, >=, Global.distAt));
+            Set Global Variable(radial, If-Then-Else(Compare(Value In Array(Global.pat, 10), ==, 0), 0, If-Then-Else(Compare(Global.radial, !=, 0), Multiply(-1, Global.radial), Random Value In Array(Array(-1, 1)))));
+            Set Global Variable(distAt, Add(Global.now, Random Real(Value In Array(Global.pat, 11), Value In Array(Global.pat, 12))));
+        End;
+        If(Compare(Global.dTmp, >, Add(Value In Array(Global.pat, 9), 1)));
+            Set Global Variable(radial, -1);
+        Else If(Compare(Global.dTmp, <, Subtract(Value In Array(Global.pat, 8), 1)));
+            Set Global Variable(radial, 1);
+        End;
+        "Its own movement: speeds up in the direction it wants to go, up to its top speed"
+        Set Global Variable(pTmp, Normalize(Global.pTmp));
+        Set Global Variable(goV, Add(Multiply((Global.P).walkV, Vector(1, 0, 1)), Multiply(Multiply(Multiply(Multiply(Normalize(Subtract(Multiply(Multiply(Cross Product(Global.pTmp, Up), Global.turn), Value In Array(Global.pat, 7)), Multiply(Global.pTmp, Global.radial))), Value In Array(Global.bot, 4)), Global.pace), Global.unit), Global.dt)));
+        Modify Global Variable(goV, Multiply, Min(Divide(Multiply(Multiply(Value In Array(Global.bot, 3), Global.pace), Global.unit), Max(Magnitude Of(Global.goV), 0.001)), 1));
+        Set Global Variable(qD, Y Component Of((Global.P).walkV));
+        If(Compare(Value In Array(Global.bot, 6), ==, 2));
+            If(Compare(Global.now, >=, Global.vertAt));
+                Set Global Variable(jet, If-Then-Else(Compare(Random Real(0, 1), <, Value In Array(Global.pat, 16)), 2, 0));
+                Set Global Variable(vertAt, Add(Global.now, Random Real(Value In Array(Global.pat, 17), Value In Array(Global.pat, 18))));
+            End;
+            Set Global Variable(qD, Min(Max(Add(Global.qD, Multiply(Multiply(Multiply(If-Then-Else(Compare(Global.jet, ==, 2), Value In Array(Global.bot, 16), Multiply(-1, Value In Array(Global.bot, 13))), Global.pace), Global.unit), Global.dt)), Multiply(Multiply(Multiply(-1, Value In Array(Global.bot, 11)), Global.pace), Global.unit)), Multiply(Multiply(Value In Array(Global.bot, 15), Global.pace), Global.unit)));
+        Else If(Compare(Value In Array(Global.bot, 6), ==, 1));
+            If(Compare(Global.now, >=, Global.vertAt));
+                Modify Global Variable(rising, Multiply, -1);
+                Set Global Variable(vertAt, Add(Add(Global.now, Random Real(Value In Array(Global.pat, 19), Value In Array(Global.pat, 20))), Random Real(Value In Array(Global.pat, 21), Value In Array(Global.pat, 22))));
+            End;
+            Set Global Variable(nGoal, Subtract(Multiply(Multiply(If-Then-Else(Compare(Global.rising, >, 0), Value In Array(Global.bot, 9), Multiply(-1, Value In Array(Global.bot, 11))), Global.pace), Global.unit), Global.qD));
+            Modify Global Variable(qD, Add, Min(Max(Global.nGoal, Multiply(Multiply(Multiply(Multiply(-1, Value In Array(Global.bot, 12)), Global.pace), Global.unit), Global.dt)), Multiply(Multiply(Multiply(Value In Array(Global.bot, 10), Global.pace), Global.unit), Global.dt)));
+        End;
+        "The shoves. First how far each wall is, then which ones reach it"
+        Set Global Variable(pTmp, Multiply((Global.P).pin, Vector(1, 0, 1)));
+        Set Global Variable(hx, Add(Multiply(Z Component Of(Global.pTmp), Global.yawC), Multiply(X Component Of(Global.pTmp), Global.yawS)));
+        Set Global Variable(hy, Subtract(Multiply(X Component Of(Global.pTmp), Global.yawC), Multiply(Z Component Of(Global.pTmp), Global.yawS)));
+        Set Global Variable(eye, Array(Subtract(Value In Array(Global.wall, 3), Global.hx), Subtract(Global.hx, Value In Array(Global.wall, 2)), Subtract(Value In Array(Global.wall, 5), Global.hy), Subtract(Global.hy, Value In Array(Global.wall, 4)), Subtract(Y Component Of((Global.P).pin), Value In Array(Global.wall, 7)), Subtract(Value In Array(Global.wall, 8), Y Component Of((Global.P).pin))));
+        Set Global Variable(eye, Mapped Array(Global.eye, If-Then-Else(Compare(Current Array Element, <, Multiply(Value In Array(Value In Array(Global.sc, 12), Multiply(2, Current Array Index)), Global.unit)), Multiply(Multiply(Multiply(Value In Array(Value In Array(Global.sc, 12), Add(Multiply(2, Current Array Index), 1)), Global.pace), Global.unit), Global.dt), 0)));
+        Set Global Variable(goV, Add(Add(Global.goV, Multiply(Vector(Global.yawS, 0, Global.yawC), Subtract(Value In Array(Global.eye, 1), First Of(Global.eye)))), Multiply(Vector(Global.yawC, 0, Multiply(-1, Global.yawS)), Subtract(Value In Array(Global.eye, 3), Value In Array(Global.eye, 2)))));
+        Modify Global Variable(qD, Add, Subtract(Value In Array(Global.eye, 4), Value In Array(Global.eye, 5)));
+        "And the walls themselves"
+        Set Global Variable(qR, Global.curR);
+        Set Global Variable(qX, 8);
+        Call Subroutine(hitWalls);
+        Set Global Variable(qV, Add(Y Component Of((Global.P).pin), Multiply(Global.qD, Global.dt)));
+        Set Global Variable(nP, Min(Max(Global.qV, Multiply(Value In Array(Global.bot, 7), Global.unit)), Min(Multiply(Value In Array(Global.bot, 8), Global.unit), Subtract(Subtract(Subtract(Subtract(Subtract(Global.roomH, Global.lift), Global.eyeH), Global.curR), Global.curH), 0.3))));
+        If(Compare(Global.nP, !=, Global.qV));
+            Set Global Variable(qD, 0);
+        End;
+        Set Player Variable(Global.P, walkV, Add(Global.goV, Vector(0, Global.qD, 0)));
+        Set Player Variable(Global.P, pin, Add(Add(Global.pTmp, Multiply(Global.goV, Global.dt)), Vector(0, Global.nP, 0)));
+    }
+}
+
+rule ("Subroutine pickStrafe") {
+    event {
+        Subroutine;
+        pickStrafe;
+    }
+    actions {
+        If(Compare(Global.now, >=, (Global.P).profAt));
+            Set Global Variable(dTmp, Random Real(0, 1));
+            Set Global Variable(pat, First Of(Filtered Array(Array Slice(Global.pats, Value In Array(Global.bot, 20), Value In Array(Global.bot, 21)), Compare(First Of(Current Array Element), >=, Global.dTmp))));
+            Set Player Variable(Global.P, profAt, Add(Global.now, Random Real(Value In Array(Global.pat, 14), Value In Array(Global.pat, 15))));
+            Set Global Variable(distAt, Global.stepAt);
+        End;
+        Set Global Variable(dTmp, Add(Multiply(Random Real(Value In Array(Global.pat, 1), Value In Array(Global.pat, 2)), If-Then-Else(Compare(Global.turn, >, 0), Value In Array(Global.pat, 3), 1)), If-Then-Else(Compare(Value In Array(Global.pat, 6), ==, 1), 0, Random Real(Value In Array(Global.pat, 4), Value In Array(Global.pat, 5)))));
+    }
+}
+
+rule ("Subroutine jetMove") {
+    event {
+        Subroutine;
+        jetMove;
+    }
+    actions {
+        Set Global Variable(qA, 1);
+        Set Global Variable(qT, Global.vertAt);
+        Call Subroutine(readTrack);
+        Set Global Variable(nT, Global.vertAt);
+        Set Global Variable(nP, Global.qV);
+        If(And(Compare(Global.jet, ==, 1), Compare(Global.vertAt, >=, Subtract((Global.P).jetAt, 0.001))));
+            Set Global Variable(jet, 2);
+            Set Player Variable(Global.P, floored, False);
+            Set Global Variable(nGoal, Multiply(Multiply(Value In Array(Global.bot, 15), Global.pace), Global.unit));
+            Set Global Variable(nAcc, Multiply(Multiply(Value In Array(Global.bot, 16), Global.pace), Global.unit));
+            Call Subroutine(addPiece);
+            If(Compare(Global.vertAt, <, Subtract((Global.P).holdEnd, 0.001)));
+                Set Global Variable(vertAt, (Global.P).holdEnd);
+                Abort;
+            End;
+        End;
+        Set Global Variable(dTmp, Random Real(Value In Array(Global.pat, 17), Value In Array(Global.pat, 18)));
+        If(Compare(Random Real(0, 1), <, Value In Array(Global.pat, 16)));
+            Set Player Variable(Global.P, holdEnd, Add(Global.vertAt, Global.dTmp));
+            If(Compare(Global.jet, ==, 0));
+                Set Global Variable(jet, 1);
+                Set Player Variable(Global.P, jetAt, Add(Global.vertAt, 0.2));
+                If((Global.P).floored);
+                    Set Player Variable(Global.P, floored, False);
+                    Set Global Variable(qD, Multiply(Multiply(Value In Array(Global.bot, 14), Global.pace), Global.unit));
+                    Set Global Variable(nGoal, -99);
+                    Set Global Variable(nAcc, Multiply(Multiply(Value In Array(Global.bot, 13), Global.pace), Global.unit));
+                    Call Subroutine(addPiece);
+                End;
+            End;
+            Set Global Variable(vertAt, If-Then-Else(Compare(Global.jet, ==, 1), Min((Global.P).holdEnd, (Global.P).jetAt), (Global.P).holdEnd));
+        Else;
+            If(And(Compare(Global.jet, >, 0), Not((Global.P).floored)));
+                Set Global Variable(nGoal, -99);
+                Set Global Variable(nAcc, Multiply(Multiply(Value In Array(Global.bot, 13), Global.pace), Global.unit));
+                Call Subroutine(addPiece);
+            End;
+            Set Global Variable(jet, 0);
+            Modify Global Variable(vertAt, Add, Global.dTmp);
+        End;
+    }
+}
+
+rule ("Subroutine jumpMove") {
+    event {
+        Subroutine;
+        jumpMove;
+    }
+    actions {
+        Set Global Variable(qA, 1);
+        Set Global Variable(nT, Global.vertAt);
+        Set Global Variable(nP, Multiply(Value In Array(Global.bot, 7), Global.unit));
+        If(Compare(Random Real(0, 1), <, Value In Array(Global.pat, 16)));
+            Set Player Variable(Global.P, floored, False);
+            Set Global Variable(qD, Multiply(Multiply(Value In Array(Global.bot, 14), Global.pace), Global.unit));
+            Set Global Variable(nGoal, -99);
+            Set Global Variable(nAcc, Multiply(Multiply(Value In Array(Global.bot, 13), Global.pace), Global.unit));
+            Call Subroutine(addPiece);
+            Set Global Variable(dTmp, Subtract(Value In Array(Global.bot, 8), Value In Array(Global.bot, 7)));
+            If(Compare(Multiply(Value In Array(Global.bot, 14), Value In Array(Global.bot, 14)), >, Multiply(Multiply(2, Value In Array(Global.bot, 13)), Global.dTmp)));
+                Modify Global Variable(vertAt, Add, Divide(Subtract(Value In Array(Global.bot, 14), Square Root(Subtract(Multiply(Value In Array(Global.bot, 14), Value In Array(Global.bot, 14)), Multiply(Multiply(2, Value In Array(Global.bot, 13)), Global.dTmp)))), Value In Array(Global.bot, 13)));
+                Set Global Variable(nT, Global.vertAt);
+                Set Global Variable(nP, Multiply(Value In Array(Global.bot, 8), Global.unit));
+                Set Global Variable(qD, 0);
+                Call Subroutine(addPiece);
+                Modify Global Variable(vertAt, Add, Square Root(Divide(Multiply(2, Global.dTmp), Value In Array(Global.bot, 13))));
+            Else;
+                Modify Global Variable(vertAt, Add, Divide(Multiply(2, Value In Array(Global.bot, 14)), Value In Array(Global.bot, 13)));
+            End;
+        Else;
+            If(Not((Global.P).floored));
+                Set Player Variable(Global.P, floored, True);
+                Set Global Variable(qD, 0);
+                Set Global Variable(nGoal, 0);
+                Set Global Variable(nAcc, 0);
+                Call Subroutine(addPiece);
+            End;
+            Modify Global Variable(vertAt, Add, Random Real(Value In Array(Global.pat, 17), Value In Array(Global.pat, 18)));
+        End;
+    }
+}
+
+rule ("Subroutine nextTarget") {
+    event {
+        Subroutine;
+        nextTarget;
+    }
+    actions {
+        Abort If(And(Compare(Value In Array(Global.bot, 17), ==, 0), Compare(Value In Array(Global.bot, 18), ==, 0)));
+        Abort If(Not(Or(And(Compare(Value In Array(Global.bot, 18), >, 0), Compare(Global.burnt, >=, Value In Array(Global.bot, 18))), And(Compare(Value In Array(Global.bot, 17), >, 0), Compare(Subtract(Global.now, (Global.P).bornAt), >=, If-Then-Else(Or(Compare(Global.durI, >, 2), Compare(Count Of(Value In Array(Global.sc, 4)), ==, 1)), Value In Array(Global.bot, 17), Max(Subtract(Divide(Value In Array(Global.durList, Global.durI), Count Of(Value In Array(Global.sc, 4))), Value In Array(Global.bot, 19)), 1)))))));
+        If(Global.sound);
+            Play Effect(Global.P, Debuff Impact Sound, Color(White), Global.P, 60);
+        End;
+        If(Compare((Global.P).goal, >, 0));
+            Modify Player Variable(Global.P, kills, Add, 1);
+            If(Compare((Global.P).kills, >=, (Global.P).goal));
+                "That was the last one: runTick ends the run"
+                Set Global Variable(alive, False);
+                Abort;
+            End;
+        End;
+        Set Global Variable(slotN, Modulo(Add(Global.slotN, 1), Count Of(Value In Array(Global.sc, 4))));
+        Call Subroutine(spawnTarget);
+        If(Compare(Value In Array(Global.bot, 31), >, 0));
+            "Gone for a moment, like in KovaaK's. It already waits, unseen, at the spot where it comes back"
+            Set Global Variable(alive, False);
+            Set Player Variable(Global.P, waitTill, Add(Global.now, Random Real(Value In Array(Global.bot, 19), Value In Array(Global.bot, 31))));
+            Set Invisible(First Of(Global.bots), All);
+            Set Player Variable(First Of(Global.bots), goMag, 0);
+            Call Subroutine(unpin);
+            Set Player Variable(Global.P, beganAt, -1);
+            If(Compare(Value In Array(Global.sc, 2), ==, 1));
+                Teleport(First Of(Global.bots), Add(Global.stand, Vector(0, Subtract(0.05, Global.lift), Value In Array(Global.sP, 17))));
+            End;
+            Abort;
+        End;
+        Call Subroutine(wakeTarget);
+        Set Player Variable(Global.P, beganAt, -1);
+    }
+}
+
+rule ("Subroutine flinch") {
+    event {
+        Subroutine;
+        flinch;
+    }
+    actions {
+        Abort If(Or(Or(Or(Compare(Value In Array(Global.pat, 13), ==, 0), Compare(Global.now, <, (Global.P).flinchAt)), Compare(Global.radial, !=, 0)), (Global.P).resting));
+        Set Player Variable(Global.P, flinchAt, Add(Global.now, 1));
+        If(Compare(Random Real(0, 1), <, Value In Array(Global.pat, 13)));
+            Modify Global Variable(turnAt, Min, Add(Global.now, Random Real(0.125, 0.25)));
+            Set Global Variable(stepAt, Global.turnAt);
+        End;
+    }
+}
+
+rule ("Subroutine walkHero") {
+    event {
+        Subroutine;
+        walkHero;
+    }
+    actions {
+        Set Global Variable(b, First Of(Global.bots));
+        Abort If(Not(Entity Exists(Global.b)));
+        Set Global Variable(radial, 0);
+        Set Global Variable(burnt, Subtract(Global.hitTime, (Global.P).hitWas));
+        Call Subroutine(nextTarget);
+        Abort If(Not(Global.alive));
+        If(Compare(Subtract(Global.now, (Global.P).gunAt), <, 0.03));
+            Call Subroutine(flinch);
+        End;
+        If(Compare(Global.now, >=, Global.turnAt));
+            Set Player Variable(Global.b, goAt, Global.now);
+            If(And(Compare(Value In Array(Global.pat, 6), ==, 1), Not((Global.P).resting)));
+                Set Player Variable(Global.P, resting, True);
+                Set Global Variable(turnAt, Add(Global.now, Random Real(Value In Array(Global.pat, 4), Value In Array(Global.pat, 5))));
+            Else;
+                Set Player Variable(Global.P, resting, False);
+                Set Player Variable(Global.P, react, False);
+                Modify Global Variable(turn, Multiply, -1);
+                Call Subroutine(pickStrafe);
+                Set Global Variable(turnAt, Add(Global.now, Global.dTmp));
+            End;
+        End;
+        Set Global Variable(pTmp, Multiply(Subtract(Position Of(Global.P), Position Of(Global.b)), Vector(1, 0, 1)));
+        Set Global Variable(dTmp, Magnitude Of(Global.pTmp));
+        "Something in the way pushed it off: put it back"
+        If(Or(Compare(Magnitude Of(Multiply(Subtract(Position Of(Global.b), Global.stand), Vector(1, 0, 1))), >, Add(Multiply(Max(Value In Array(Global.bot, 2), Value In Array(Global.sc, 1)), Global.unit), If-Then-Else(Global.free, 30, 1.5))), Compare(Global.dTmp, <, If-Then-Else(Global.free, 0.3, 1))));
+            Call Subroutine(unpin);
+            Teleport(Global.b, Add(Global.stand, Vector(0, Subtract(0.05, Global.lift), Multiply(Value In Array(Global.bot, 2), Global.unit))));
+            Abort;
+        End;
+        Modify Global Variable(pTmp, Divide, Global.dTmp);
+        If(And(Compare(Value In Array(Global.pat, 10), ==, 1), Or(Or(Compare(Global.now, >=, Global.distAt), And(Compare(Global.dTmp, >, Multiply(Value In Array(Global.pat, 9), Global.unit)), Compare(Global.rising, <, 0))), And(Compare(Global.dTmp, <, Multiply(Value In Array(Global.pat, 8), Global.unit)), Compare(Global.rising, >, 0)))));
+            Set Global Variable(rising, If-Then-Else(Compare(Global.dTmp, >, Multiply(Value In Array(Global.pat, 9), Global.unit)), 1, If-Then-Else(Compare(Global.dTmp, <, Multiply(Value In Array(Global.pat, 8), Global.unit)), -1, Multiply(-1, Global.rising))));
+            Set Global Variable(distAt, Add(Global.now, Random Real(Value In Array(Global.pat, 11), Value In Array(Global.pat, 12))));
+        End;
+        "Too far: walk in. Too close: back off. In between: only if the pattern wants it"
+        Set Player Variable(Global.b, goDir, Add(Multiply(Multiply(Multiply(Cross Product(Global.pTmp, Up), Global.turn), Value In Array(Global.pat, 7)), If-Then-Else((Global.P).resting, 0, 1)), Multiply(Global.pTmp, If-Then-Else(And(Compare(Value In Array(Global.pat, 10), ==, 1), Compare(Value In Array(Global.pat, 9), >, Add(Value In Array(Global.pat, 8), 20))), Global.rising, If-Then-Else(Compare(Global.dTmp, >, Multiply(Value In Array(Global.pat, 9), Global.unit)), Min(Multiply(Subtract(Global.dTmp, Multiply(Value In Array(Global.pat, 9), Global.unit)), 1.5), 1), If-Then-Else(Compare(Global.dTmp, <, Multiply(Value In Array(Global.pat, 8), Global.unit)), Max(Multiply(Subtract(Global.dTmp, Multiply(Value In Array(Global.pat, 8), Global.unit)), 1.5), -1), 0))))));
+        Set Player Variable(Global.b, goMag, Min(Magnitude Of((Global.b).goDir), 1));
+        Set Player Variable(Global.b, goDir, Normalize((Global.b).goDir));
+        If(Compare(Value In Array(Global.bot, 27), >, 0));
+            Call Subroutine(useMove);
+        End;
+        If((Global.P).dashing);
+            "In the middle of a dash: carried along its exact path, and walls still stop it"
+            If(Compare((Global.P).slideAt, ==, 0));
+                Set Player Variable(Global.P, slideAt, Global.now);
+                Call Subroutine(unpin);
+                Set Player Variable(Global.P, pin, Position Of(Global.b));
+                Set Player Variable(Global.P, pinned, True);
+                Start Forcing Player Position(Global.b, (Global.P).pin, True);
+            End;
+            Set Global Variable(goV, (Global.P).dashV);
+            Set Global Variable(pTmp, Multiply(Subtract((Global.P).pin, Global.stand), Vector(1, 0, 1)));
+            Set Global Variable(qR, Add(0.45, Multiply(Magnitude Of(Global.goV), 0.016)));
+            Set Global Variable(qX, 0);
+            If(Compare(First Of(Global.wall), >, 0));
+                Call Subroutine(hitWalls);
+            End;
+            Modify Player Variable(Global.P, pin, Add, Multiply(Global.goV, Min(Max(Subtract((Global.P).dashTo, Global.now), 0), Global.dt)));
+            Abort If(Compare(Global.now, <, (Global.P).dashTo));
+            Set Player Variable(Global.P, dashing, False);
+            Call Subroutine(unpin);
+            Apply Impulse(Global.b, Global.goV, Multiply(Magnitude Of(Global.goV), (Global.P).dashEnd), To World, Incorporate Contrary Motion);
+            Set Player Variable(Global.P, walkV, Multiply(Global.goV, (Global.P).dashEnd));
+            Set Player Variable(Global.b, goAt, Global.now);
+            Abort;
+        End;
+        Set Player Variable(Global.P, blocked, False);
+        If(And(And(Compare(First Of(Global.wall), >, 0), (Global.P).nearWall), Compare((Global.b).goMag, >, 0)));
+            "Where it will be in a moment, and where it wants to go"
+            Set Global Variable(pTmp, Multiply(Add(Subtract(Position Of(Global.b), Global.stand), If-Then-Else((Global.P).pinned, Vector(0, 0, 0), Multiply(Velocity Of(Global.b), 0.05))), Vector(1, 0, 1)));
+            Set Global Variable(offT, Normalize((Global.b).goDir));
+            Set Global Variable(goV, Global.offT);
+            Set Global Variable(qR, 0.45);
+            Set Global Variable(qX, 0);
+            Call Subroutine(hitWalls);
+            Set Player Variable(Global.P, blocked, Compare(Distance Between(Global.goV, Global.offT), >, 0.02));
+            If((Global.P).blocked);
+                If(And(And(Compare(Value In Array(Global.bot, 23), >, 0), Not((Global.P).react)), Compare(Magnitude Of(Global.goV), <, Value In Array(Global.bot, 23))));
+                    Set Player Variable(Global.P, react, True);
+                    Modify Global Variable(turnAt, Min, Add(Global.now, Random Real(Value In Array(Global.bot, 24), Value In Array(Global.bot, 25))));
+                    If(Compare(Value In Array(Global.pat, 10), ==, 1));
+                        Modify Global Variable(distAt, Min, Global.turnAt);
+                    End;
+                End;
+                If(Compare(Magnitude Of(Global.goV), <, 0.2));
+                    "Straight into it: keeps running, but stays on the spot"
+                    Set Player Variable(Global.P, walkV, Vector(0, 0, 0));
+                    If(Not((Global.P).pinned));
+                        Set Player Variable(Global.P, pin, Position Of(Global.b));
+                        Set Player Variable(Global.P, pinned, True);
+                        Start Forcing Player Position(Global.b, (Global.P).pin, False);
+                    End;
+                Else;
+                    Call Subroutine(unpin);
+                    Set Player Variable(Global.b, goDir, Normalize(Global.goV));
+                    Set Player Variable(Global.b, goMag, Magnitude Of(Global.goV));
+                    Set Global Variable(goV, (Global.P).walkV);
+                    Call Subroutine(hitWalls);
+                    Set Player Variable(Global.P, walkV, Global.goV);
+                End;
+            End;
+        End;
+        If(Not((Global.P).blocked));
+            Call Subroutine(unpin);
+        End;
+        If(Not((Global.P).pinned));
+            "Speeds up, slows down and turns around as fast as in KovaaK's. The hero then walks at that speed"
+            Set Global Variable(goV, Subtract(Multiply(Multiply(Multiply(Multiply(Multiply((Global.b).goDir, (Global.b).goMag), Value In Array(Global.bot, 3)), Global.pace), (Global.P).mul), Global.unit), (Global.P).walkV));
+            Modify Player Variable(Global.P, walkV, Add, Multiply(Global.goV, Min(Divide(Multiply(Multiply(Multiply(Value In Array(Global.bot, 4), Global.pace), Global.unit), Global.dt), Max(Magnitude Of(Global.goV), 0.001)), 1)));
+            Set Player Variable(Global.b, goDir, Normalize((Global.P).walkV));
+            Set Player Variable(Global.b, goMag, Min(Divide(Magnitude Of((Global.P).walkV), Multiply(Multiply(Multiply(Value In Array(Global.bot, 3), Global.pace), (Global.P).mul), Global.unit)), 1));
+        End;
+        "Heroes have different walking speeds: nudge this one until it really moves at the right speed"
+        If(And(And(And(Not(Or((Global.P).resting, (Global.P).blocked)), Compare((Global.b).goMag, >, 0.95)), Compare(Global.now, >, Add((Global.b).goAt, 0.35))), Compare(Horizontal Speed Of(Global.b), >, 2)));
+            "dTmp = the setting for a hero with normal walking speed. Real ones are within about 15% of it"
+            Set Global Variable(dTmp, Divide(Multiply(Multiply(Multiply(Multiply(100, Value In Array(Global.bot, 3)), Global.pace), (Global.P).mul), Global.unit), 5.5));
+            Set Player Variable(Global.b, goPct, Min(Max(Multiply((Global.b).goPct, Add(1, Multiply(0.1, Subtract(Divide(Multiply(Multiply(Multiply(Value In Array(Global.bot, 3), Global.pace), (Global.P).mul), Global.unit), Horizontal Speed Of(Global.b)), 1)))), Multiply(Global.dTmp, 0.85)), Multiply(Global.dTmp, 1.2)));
+            Set Move Speed(Global.b, (Global.b).goPct);
+        End;
+    }
+}
+
+rule ("Subroutine useMove") {
+    event {
+        Subroutine;
+        useMove;
+    }
+    actions {
+        "Back to normal speed"
+        Set Global Variable(step, 0);
+        If(And(Compare((Global.P).mul, !=, 1), Compare(Global.now, >=, (Global.P).mulEnd)));
+            Set Global Variable(step, 1);
+        Else If(Compare(Global.now, >=, (Global.P).tryAt));
+            Set Player Variable(Global.P, tryAt, Add(Global.now, Max(Random Real(Value In Array(Global.bot, 28), Value In Array(Global.bot, 29)), 0.05)));
+            For Global Variable(i, 0, Value In Array(Global.bot, 27), 1);
+                Set Player Variable At Index(Global.P, abCh, Global.i, Min(Add(Value In Array((Global.P).abCh, Global.i), Divide(Subtract(Global.now, (Global.P).abLast), Value In Array(Value In Array(Global.abil, Add(Value In Array(Global.bot, 26), Global.i)), 6))), Value In Array(Value In Array(Global.abil, Add(Value In Array(Global.bot, 26), Global.i)), 4)));
+            End;
+            Set Player Variable(Global.P, abLast, Global.now);
+            Abort If(Or(Or(Or((Global.P).dashing, Compare((Global.P).mul, !=, 1)), Compare(Random Real(0, 1), >, Value In Array(Global.bot, 30))), And(And(Compare(Value In Array(Global.pat, 7), ==, 0), Compare(Value In Array(Global.pat, 10), ==, 0)), Compare(Value In Array(Global.pat, 8), ==, 0))));
+            "On the ground? Distance?"
+            Set Global Variable(qX, If-Then-Else(Compare(Value In Array(Global.bot, 6), >=, 2), (Global.P).floored, And(Compare(Value In Array(Global.bot, 6), ==, 0), Compare(Global.now, >=, (Global.P).landAt))));
+            Set Global Variable(qR, Divide(If-Then-Else(Compare(Value In Array(Global.sc, 2), ==, 1), Distance Between(Position Of(Global.b), Position Of(Global.P)), Value In Array(Global.sP, 17)), Global.unit));
+            Set Global Variable(eye, Filtered Array(Array Slice(Global.slots, 0, Value In Array(Global.bot, 27)), And(And(And(And(And(Compare(Value In Array((Global.P).abCh, Current Array Element), >=, 1), Compare(Global.now, >=, Value In Array((Global.P).abAt, Current Array Element))), Compare(Global.qR, >=, Value In Array(Value In Array(Global.abil, Add(Value In Array(Global.bot, 26), Current Array Element)), 8))), Compare(Global.qR, <=, Value In Array(Value In Array(Global.abil, Add(Value In Array(Global.bot, 26), Current Array Element)), 9))), Compare(If-Then-Else(Global.qX, Value In Array(Value In Array(Global.abil, Add(Value In Array(Global.bot, 26), Current Array Element)), 11), Value In Array(Value In Array(Global.abil, Add(Value In Array(Global.bot, 26), Current Array Element)), 12)), >, 0)), Or(Compare(Value In Array(Global.bot, 18), ==, 0), Compare(Subtract(100, Divide(Multiply(100, Global.burnt), Max(Value In Array(Global.bot, 18), 0.01))), <=, Value In Array(Value In Array(Global.abil, Add(Value In Array(Global.bot, 26), Current Array Element)), 10))))));
+            Abort If(Compare(Count Of(Global.eye), ==, 0));
+            Set Global Variable(i, Random Value In Array(Global.eye));
+            Modify Player Variable At Index(Global.P, abCh, Global.i, Subtract, 1);
+            Set Global Variable(qJ, Add(Value In Array(Global.bot, 26), Global.i));
+            Set Player Variable At Index(Global.P, abAt, Global.i, Add(Global.now, Max(Value In Array(Value In Array(Global.abil, Global.qJ), 7), 0.05)));
+            Set Global Variable(step, Add(1, First Of(Value In Array(Global.abil, Global.qJ))));
+        End;
+        Abort If(Compare(Global.step, ==, 0));
+        Set Global Variable(nT, Max(Add(Global.now, 0.1), Add(Max(Value In Array(Global.sT, 5), Value In Array(Global.sT, 17)), 0.001)));
+        If(Compare(Global.step, ==, 2));
+            "Dash or blink: straight on, the way it was going. Standing still: at the player"
+            Set Player Variable(Global.P, dashing, True);
+            Set Player Variable(Global.P, dashEnd, Value In Array(Value In Array(Global.abil, Global.qJ), 3));
+            Set Player Variable(Global.P, slideAt, 0);
+            Set Player Variable(Global.P, dashV, Multiply(Multiply(Multiply(Backward, Value In Array(Value In Array(Global.abil, Global.qJ), 1)), Global.unit), Global.pace));
+            If(Compare(Value In Array(Global.sc, 2), ==, 1));
+                Set Player Variable(Global.P, dashTo, Add(Global.now, Value In Array(Value In Array(Global.abil, Global.qJ), 2)));
+                Set Player Variable(Global.P, dashV, Multiply(If-Then-Else(Compare((Global.b).goMag, >, 0.05), (Global.b).goDir, Normalize(Multiply(Subtract(Position Of(Global.P), Position Of(Global.b)), Vector(1, 0, 1)))), Magnitude Of((Global.P).dashV)));
+                Abort;
+            End;
+            Set Player Variable(Global.P, dashTo, Add(Global.nT, Value In Array(Value In Array(Global.abil, Global.qJ), 2)));
+            Set Global Variable(qT, Global.nT);
+            Set Global Variable(qA, 0);
+            Call Subroutine(readTrack);
+            Set Global Variable(offT, Add(Multiply(Vector(Cosine From Radians(Global.qV), 0, Multiply(-1, Sine From Radians(Global.qV))), If-Then-Else((Global.P).resting, 0, Multiply(Global.turn, Value In Array(Global.pat, 7)))), Multiply(Vector(Sine From Radians(Global.qV), 0, Cosine From Radians(Global.qV)), Global.radial)));
+            If(Compare(Magnitude Of(Global.offT), <, 0.05));
+                Set Global Variable(offT, Vector(Multiply(-1, Sine From Radians(Global.qV)), 0, Multiply(-1, Cosine From Radians(Global.qV))));
+            End;
+            Set Player Variable(Global.P, dashV, Multiply(Normalize(Global.offT), Magnitude Of((Global.P).dashV)));
+            Abort;
+        End;
+        If(Compare(Global.step, ==, 3));
+            "Jump: up, and back down to where it was"
+            Set Player Variable(Global.P, landAt, Add(Global.nT, Divide(Multiply(2, Value In Array(Value In Array(Global.abil, Global.qJ), 1)), Value In Array(Global.bot, 13))));
+            If(Compare(Value In Array(Global.sc, 2), ==, 1));
+                Apply Impulse(Global.b, Up, Multiply(Multiply(Value In Array(Value In Array(Global.abil, Global.qJ), 1), Global.unit), Global.pace), To World, Cancel Contrary Motion XYZ);
+                Abort;
+            End;
+            Set Global Variable(qA, 1);
+            Set Global Variable(nP, Multiply(Value In Array(Global.bot, 7), Global.unit));
+            Set Global Variable(qD, Multiply(Multiply(Value In Array(Value In Array(Global.abil, Global.qJ), 1), Global.unit), Global.pace));
+            Set Global Variable(nGoal, -99);
+            Set Global Variable(nAcc, Multiply(Multiply(Value In Array(Global.bot, 13), Global.unit), Global.pace));
+            Call Subroutine(addPiece);
+            Set Global Variable(nT, (Global.P).landAt);
+            Set Global Variable(qD, 0);
+            Set Global Variable(nGoal, 0);
+            Set Global Variable(nAcc, 0);
+            Call Subroutine(addPiece);
+            "Bots that also jump by themselves go on from there"
+            Set Player Variable(Global.P, floored, False);
+            Set Global Variable(vertAt, (Global.P).landAt);
+            Abort;
+        End;
+        "Faster or slower for a moment (or back to normal)"
+        Set Global Variable(qX, (Global.P).mul);
+        Set Player Variable(Global.P, mul, If-Then-Else(Compare(Global.step, ==, 1), 1, Value In Array(Value In Array(Global.abil, Global.qJ), 1)));
+        Set Player Variable(Global.P, mulEnd, Add(Global.now, If-Then-Else(Compare(Global.step, ==, 1), 0, Value In Array(Value In Array(Global.abil, Global.qJ), 2))));
+        If(Compare(Value In Array(Global.sc, 2), ==, 1));
+            Modify Player Variable(Global.b, goPct, Multiply, Divide((Global.P).mul, Global.qX));
+            Set Move Speed(Global.b, (Global.b).goPct);
+            Abort;
+        End;
+        If(And(And(Compare(Global.radial, !=, 0), Not((Global.P).blocked)), Not((Global.P).dashing)));
+            Set Global Variable(qA, 2);
+            Set Global Variable(qT, Global.nT);
+            Call Subroutine(readTrack);
+            Set Global Variable(nP, Global.qV);
+            Set Global Variable(qD, Multiply(Multiply(Multiply(Multiply(Multiply(Global.radial, Value In Array(Global.bot, 3)), Global.pace), (Global.P).mul), Global.unit), If-Then-Else(Compare(Value In Array(Global.pat, 7), >, 0), 0.7071, 1)));
+            Set Global Variable(nGoal, Global.qD);
+            Set Global Variable(nAcc, 0);
+            Call Subroutine(addPiece);
+        End;
+        Modify Global Variable(stepAt, Min, Add(Global.nT, 0.001));
+    }
+}
+
+rule ("Subroutine unpin") {
+    event {
+        Subroutine;
+        unpin;
+    }
+    actions {
+        If((Global.P).pinned);
+            Set Player Variable(Global.P, pinned, False);
+            Stop Forcing Player Position(First Of(Global.bots));
+        End;
+    }
+}
+
+rule ("Subroutine flyHero") {
+    event {
+        Subroutine;
+        flyHero;
+    }
+    actions {
+        Set Global Variable(b, First Of(Global.bots));
+        Abort If(Not(And(Entity Exists(Global.b), (Global.b).flown)));
+        "Round targets: as big as in KovaaK's. Others: normal size, shrunk only as much as the whole scene"
+        Set Player Variable(Global.b, goSize, If-Then-Else(Compare(Hero Of(Global.b), ==, Hero(Wrecking Ball)), Divide(Multiply(2, Add(Global.curR, Global.curH)), (Global.b).tall), Divide(Multiply(Min(Divide(Global.unit, 0.006), 1), Value In Array(Global.pctList, Global.sizeI)), 100)));
+        If(Compare(Count Of(Value In Array(Global.sc, 12)), >, 0));
+            Set Global Variable(pTmp, Add((Global.P).pin, Multiply((Global.P).walkV, 0.03)));
+            Set Global Variable(flyTo, Array(Add(Global.stand, Vector(X Component Of(Global.pTmp), Max(Subtract(Add(Global.eyeH, Y Component Of(Global.pTmp)), Divide(Multiply((Global.b).goSize, (Global.b).tall), 2)), Subtract(0.03, Global.lift)), Z Component Of(Global.pTmp))), (Global.P).walkV));
+        Else;
+            Set Global Variable(qT, Add(Global.now, 0.03));
+            Set Global Variable(qA, 1);
+            Call Subroutine(readTrack);
+            "height and its speed, for now"
+            Set Global Variable(offT, Vector(0, Global.qV, Global.qD));
+            Set Global Variable(qA, 2);
+            Call Subroutine(readTrack);
+            "distance and its speed"
+            Set Global Variable(pTmp, Vector(Global.qV, Global.qD, 0));
+            Set Global Variable(qA, 0);
+            Call Subroutine(readTrack);
+            "Where its feet should be"
+            Set Global Variable(dTmp, Subtract(Add(Global.eyeH, Y Component Of(Global.offT)), Divide(Multiply((Global.b).goSize, (Global.b).tall), 2)));
+            Set Global Variable(flyTo, Array(Add(Subtract(Value In Array(Global.cen, If-Then-Else(Compare(Global.qT, >=, First Of(Global.cen)), 2, 1)), Vector(0, Global.eyeH, 0)), Vector(Multiply(X Component Of(Global.pTmp), Sine From Radians(Global.qV)), Max(Global.dTmp, Subtract(0.03, Global.lift)), Multiply(X Component Of(Global.pTmp), Cosine From Radians(Global.qV)))), Vector(Add(Multiply(Y Component Of(Global.pTmp), Sine From Radians(Global.qV)), Multiply(Multiply(X Component Of(Global.pTmp), Global.qD), Cosine From Radians(Global.qV))), Z Component Of(Global.offT), Subtract(Multiply(Y Component Of(Global.pTmp), Cosine From Radians(Global.qV)), Multiply(Multiply(X Component Of(Global.pTmp), Global.qD), Sine From Radians(Global.qV))))));
+        End;
+        "Next target of the scenario, or something pushed it away: put it there right away"
+        If(Or(Compare(Distance Between(Position Of(Global.b), First Of(Global.flyTo)), >, 2.5), Compare((Global.P).beganAt, <, 0)));
+            Set Player Variable(Global.P, beganAt, 0);
+            Teleport(Global.b, First Of(Global.flyTo));
+            Abort;
+        End;
+        Set Global Variable(pTmp, Subtract(Add(Value In Array(Global.flyTo, 1), Multiply(Subtract(First Of(Global.flyTo), Position Of(Global.b)), 8)), Velocity Of(Global.b)));
+        If(Compare(Magnitude Of(Global.pTmp), >, 0.02));
+            Apply Impulse(Global.b, Global.pTmp, Magnitude Of(Global.pTmp), To World, Incorporate Contrary Motion);
+        End;
+    }
+}
+
+rule ("Subroutine countdownTick") {
+    event {
+        Subroutine;
+        countdownTick;
+    }
+    actions {
+        If(And(Global.use, Not(Global.useWas)));
+            Set Player Variable(Global.P, resShown, False);
+            Call Subroutine(goMenu);
+            Abort;
+        End;
+        If(Compare(Value In Array(Global.sc, 2), ==, 2));
+            Set Global Variable(b, First Of(Global.bots));
+            Call Subroutine(flyHero);
+            "Rolling up can take a moment"
+            If(And(And(Compare(Global.startT, <, Add(Global.now, 0.4)), Not(And(Entity Exists(Global.b), (Global.b).fit))), Compare(Global.now, <, Add((Global.P).beganAt, 8))));
+                Set Global Variable(startT, Add(Global.now, 0.4));
+            End;
+        End;
+        If(Compare(Global.now, >=, Global.startT));
+            Set Global Variable(startT, Global.now);
+            Set Global Variable(endT, Add(Global.now, If-Then-Else(Compare(Value In Array(Global.durList, Global.durI), ==, 1), Value In Array(Global.sc, 7), Value In Array(Global.durList, Global.durI))));
+            Set Global Variable(state, 3);
+            Set Global Variable(locksAt, 0);
+            Call Subroutine(wakeTarget);
+            If(Global.sound);
+                Play Effect(Global.P, Ring Explosion Sound, Color(White), Global.P, 60);
+            End;
+        End;
+    }
+}
+
+rule ("Subroutine watchRun") {
+    event {
+        Subroutine;
+        watchRun;
+    }
+    actions {
+        Set Player Variable(Global.P, seenAt, Add(Global.now, 1));
+        Set Global Variable(pTmp, Position Of(First Of(Global.bots)));
+        Set Global Variable(dTmp, Distance Between(Global.pTmp, (Global.P).seenPos));
+        Set Player Variable(Global.P, seenGo, Global.dTmp);
+        Set Player Variable(Global.P, stuckN, If-Then-Else(Or(Or(Compare(Global.dTmp, >, 0.05), (Global.P).resting), Not(Global.alive)), 0, Add((Global.P).stuckN, 1)));
+        Set Player Variable(Global.P, seenPos, Global.pTmp);
+    }
+}
+
+rule ("Subroutine runTick") {
+    event {
+        Subroutine;
+        runTick;
+    }
+    actions {
+        "<debug>"
+        If(Compare(Global.now, >=, (Global.P).seenAt));
+            Call Subroutine(watchRun);
+        End;
+        "</debug>"
+        If(Global.free);
+            Call Subroutine(holdPlayer);
+            Call Subroutine(recentre);
+        End;
+        If(Or(Compare(Global.now, >=, Global.endT), And(Compare((Global.P).goal, >, 0), Compare((Global.P).kills, >=, (Global.P).goal))));
+            Call Subroutine(finishRun);
+            Abort;
+        End;
+        If(And(Global.use, Not(Global.useWas)));
+            If(Compare(Value In Array(Global.durList, Global.durI), ==, 9999));
+                Call Subroutine(finishRun);
+            Else;
+                Set Player Variable(Global.P, resShown, False);
+                Call Subroutine(goMenu);
+            End;
+            Abort;
+        End;
+        If(And(Global.rel, Not(Global.relWas)));
+            Call Subroutine(startRun);
+            Abort;
+        End;
+        If(Not(Global.alive));
+            "Between two bots"
+            If(Compare(Global.now, >=, (Global.P).waitTill));
+                Set Global Variable(alive, True);
+                Set Invisible(First Of(Global.bots), None);
+                Call Subroutine(wakeTarget);
+            Else If(Compare(Value In Array(Global.sc, 2), ==, 2));
+                Call Subroutine(flyHero);
+            End;
+            Abort;
+        End;
+        If(Compare(Value In Array(Global.sc, 2), ==, 2));
+            Set Global Variable(burnt, Subtract(Global.hitTime, (Global.P).hitWas));
+            If(Compare(Subtract(Global.now, (Global.P).gunAt), <, 0.03));
+                Call Subroutine(flinch);
+            End;
+            Call Subroutine(nextTarget);
+            If(Global.alive);
+                Call Subroutine(steerTarget);
+                Call Subroutine(flyHero);
+            End;
+        Else;
+            Call Subroutine(walkHero);
+        End;
+        If(Global.fire);
+            Modify Global Variable(fireTime, Add, Global.dt);
+        End;
+        "The game decides what P.hits. Shots landed x time per shot = time on target, whatever gun you use"
+        If(Compare((Global.P).gapN, >, 0));
+            Set Global Variable(hitTime, Min(Divide(Multiply((Global.P).gunHits, (Global.P).gapSum), (Global.P).gapN), Global.fireTime));
+        End;
+    }
+}
+
+rule ("Subroutine finishRun") {
+    event {
+        Subroutine;
+        finishRun;
+    }
+    actions {
+        Set Player Variable(Global.P, resGoal, (Global.P).goal);
+        Set Player Variable(Global.P, resKills, (Global.P).kills);
+        Set Player Variable(Global.P, resTimed, (Global.P).timed);
+        Set Player Variable(Global.P, resTime, Divide(Round To Integer(Multiply(10, Subtract(Global.now, Global.startT)), To Nearest), 10));
+        Set Player Variable(Global.P, resScore, If-Then-Else((Global.P).timed, If-Then-Else(Compare((Global.P).kills, >=, (Global.P).goal), Divide(Round To Integer(Multiply(10, Subtract(Global.endT, Global.now)), To Nearest), 10), 0), Round To Integer(If-Then-Else((Global.P).timed, Max(Subtract(Global.endT, Total Time Elapsed), 0), Multiply(Global.hitTime, 391.3043)), To Nearest)));
+        Set Player Variable(Global.P, resKey, Add(Global.scn, Multiply(Global.durI, Global.nSc)));
+        Set Player Variable(Global.P, resPrev, Value In Array(Global.best, (Global.P).resKey));
+        Set Player Variable(Global.P, resStd, And(And(And(Compare(Value In Array(Global.durList, Global.durI), !=, 9999), Compare(Value In Array(Global.pctList, Global.sizeI), ==, 100)), Compare(Value In Array(Global.pctList, Global.speedI), ==, 100)), Or(Not((Global.P).timed), Compare((Global.P).kills, >=, (Global.P).goal))));
+        Set Player Variable(Global.P, resAcc, Divide(Multiply(100, Global.hitTime), Max(Global.fireTime, 0.01)));
+        If((Global.P).resStd);
+            If(Compare((Global.P).resScore, >, Value In Array(Global.best, (Global.P).resKey)));
+                Set Global Variable At Index(best, (Global.P).resKey, (Global.P).resScore);
+                Set Global Variable At Index(bestAcc, (Global.P).resKey, Round To Integer((Global.P).resAcc, To Nearest));
+            End;
+            Modify Global Variable At Index(runs, (Global.P).resKey, Add, 1);
+            Modify Global Variable At Index(total, (Global.P).resKey, Add, (Global.P).resScore);
+            Set Player Variable(Global.P, histScn, Array Slice(Append To Array(Array((Global.P).resKey), (Global.P).histScn), 0, 200));
+            Set Player Variable(Global.P, histScore, Array Slice(Append To Array(Array((Global.P).resScore), (Global.P).histScore), 0, 200));
+            Set Player Variable(Global.P, resLast, Array Slice(Filtered Array((Global.P).histScore, Compare(Value In Array((Global.P).histScn, Current Array Index), ==, (Global.P).resKey)), 0, 5));
+        End;
+        Set Player Variable(Global.P, resScn, Global.scn);
+        Set Player Variable(Global.P, resShown, True);
+        If(Global.sound);
+            If(And((Global.P).resStd, Compare((Global.P).resScore, >, (Global.P).resPrev)));
+                Play Effect(Global.P, Buff Explosion Sound, Color(White), Global.P, 80);
+            Else;
+                Play Effect(Global.P, Explosion Sound, Color(White), Global.P, 60);
+            End;
+        End;
+        Call Subroutine(goMenu);
+        "The short lock stops leftover clicks from picking something"
+        Set Player Variable(Global.P, lockAt, Add(Global.now, 1));
+    }
+}
+
+rule ("6. Bot spawns or revives") {
+    event {
+        Ongoing - Each Player;
+        All;
+        All;
+    }
+    conditions {
+        Is Dummy Bot(Event Player) == True;
+        Has Spawned(Event Player) == True;
+        Is Alive(Event Player) == True;
+    }
+    actions {
+        Set Player Variable(Event Player, slot, Slot Of(Event Player));
+        Set Global Variable At Index(bots, (Event Player).slot, Event Player);
+        Set Player Health(Event Player, Max Health(Event Player));
+        "Huge maps: everything is drawn smaller, so the hero is too"
+        If(And(Compare(Multiply(Min(Divide(Global.unit, 0.005), 1), Value In Array(Global.pctList, Global.sizeI)), !=, 100), Compare(Value In Array(Global.sc, 2), ==, 1)));
+            Start Scaling Player(Event Player, Divide(Multiply(Min(Divide(Global.unit, 0.005), 1), Value In Array(Global.pctList, Global.sizeI)), 100), False);
+        End;
+        Start Facing(Event Player, Direction Towards(Eye Position(Event Player), Eye Position(Global.P)), 500, To World, Direction and Turn Rate);
+        "Extra health so it can't die"
+        Set Max Health(Event Player, 1000);
+        Set Player Health(Event Player, Max Health(Event Player));
+        Disable Nameplates(Global.P, Event Player);
+        If(Compare(Value In Array(Global.sc, 2), ==, 2));
+            Set Player Variable(Event Player, flown, True);
+            Set Player Variable(Event Player, fit, False);
+            Set Player Variable(Event Player, goSize, 1);
+            Set Gravity(Event Player, 0);
+            Set Player Variable(Event Player, tall, 2);
+            If(Compare(Hero Of(Event Player), ==, Hero(Wrecking Ball)));
+                "Roll up. The check stops the button from unrolling it again"
+                Set Player Variable(Event Player, gapNow, 0);
+                While(And(Not(Is In Alternate Form(Event Player)), Compare((Event Player).gapNow, <, 6)));
+                    Set Ability Cooldown(Event Player, Button(Ability 1), 0);
+                    Press Button(Event Player, Button(Ability 1));
+                    Modify Player Variable(Event Player, gapNow, Add, 1);
+                    Wait(0.5, Ignore Condition);
+                End;
+                Wait(0.3, Ignore Condition);
+            End;
+            "Measure the real hitbox from above. Keep the normal value if that gives nonsense"
+            Set Player Variable(Event Player, tall, Subtract(Y Component Of(Ray Cast Hit Position(Add(Position Of(Event Player), Vector(0, 4, 0)), Position Of(Event Player), Event Player, Null, False)), Y Component Of(Position Of(Event Player))));
+            If(Or(Compare((Event Player).tall, <, 0.8), Compare((Event Player).tall, >, 3.5)));
+                Set Player Variable(Event Player, tall, 2);
+            End;
+            Start Scaling Player(Event Player, (Event Player).goSize, True);
+            Set Player Variable(Event Player, fit, True);
+            Abort;
+        End;
+        Set Player Variable(Event Player, flown, False);
+        "Bots that jump: falls as fast as in KovaaK's. Overwatch's own gravity is 17.5 m/s2"
+        If(Is True For Any(Array Slice(Global.abil, Value In Array(Global.bot, 26), Value In Array(Global.bot, 27)), Compare(First Of(Current Array Element), ==, 2)));
+            Set Gravity(Event Player, Min(Divide(Multiply(Multiply(Multiply(100, Value In Array(Global.bot, 13)), Global.unit), Global.pace), 17.5), 1000));
+        End;
+        Teleport(Event Player, Add(Global.stand, Vector(0, Subtract(0.05, Global.lift), Value In Array(Global.sP, 17))));
+        "Real walking, so the hero keeps its own animations"
+        Set Player Variable(Event Player, goDir, Right);
+        Set Player Variable(Event Player, goMag, 0);
+        Set Player Variable(Event Player, goPct, Divide(Multiply(Multiply(Multiply(100, Value In Array(Global.bot, 3)), Global.pace), Global.unit), 5.5));
+        Set Move Speed(Event Player, (Event Player).goPct);
+        Start Throttle In Direction(Event Player, (Event Player).goDir, (Event Player).goMag, To World, Replace existing throttle, Direction and Magnitude);
+    }
+}
+
+rule ("7. Bot takes damage") {
+    event {
+        Player Dealt Damage;
+        All;
+        All;
+    }
+    conditions {
+        Attacker == Global.P;
+        Is Dummy Bot(Victim) == True;
+        Global.state == 3;
+        Global.alive != False;
+    }
+    actions {
+        Modify Player Variable(Global.P, hits, Add, 1);
+        If(Event Was Critical Hit);
+            Modify Player Variable(Global.P, crits, Add, 1);
+        End;
+        Set Player Health(Victim, Max Health(Victim));
+        Set Player Variable(Event Player, gapNow, Subtract(Total Time Elapsed, (Global.P).gunAt));
+        "Pellets of the same shot arrive together and count once"
+        If(Compare((Event Player).gapNow, >, 0.03));
+            Modify Player Variable(Global.P, gunHits, Add, 1);
+            Set Player Variable(Global.P, gunAt, Total Time Elapsed);
+            If(Compare((Global.P).gunHits, >, 1));
+                If(Compare((Event Player).gapNow, <, Multiply((Global.P).gunGap, 0.75)));
+                    Set Player Variable(Global.P, gapSum, 0);
+                    Set Player Variable(Global.P, gapN, 0);
+                    Set Player Variable(Global.P, gunGap, (Event Player).gapNow);
+                End;
+                If(Compare((Event Player).gapNow, <=, Multiply((Global.P).gunGap, 1.4)));
+                    Modify Player Variable(Global.P, gapSum, Add, (Event Player).gapNow);
+                    Modify Player Variable(Global.P, gapN, Add, 1);
+    }
+}
+
+rule ("8. Bot dies") {
+    event {
+        Player Died;
+        All;
+        All;
+    }
+    conditions {
+        Is Dummy Bot(Event Player) == True;
+    }
+    actions {
+        Wait(0.4, Ignore Condition);
+        Resurrect(Event Player);
+    }
+}
+

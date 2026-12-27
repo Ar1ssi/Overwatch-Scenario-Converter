@@ -1,0 +1,4 @@
+# Templates are embedded into the exe byte-for-byte: never convert line endings
+source/embed/** -text
+test/*.sce -text
+*.zip binary

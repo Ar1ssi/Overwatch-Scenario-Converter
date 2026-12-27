@@ -1,0 +1,116 @@
+g_140754260 init=d8 99 75 40 01 00 00 00 f8 99 75 40 01 00 00 00
+    used by: main.pickFolder(1) main.pickFolder.func1(2) main.showError(1) main.toClipboard(4)
+g_140754268 init=f8 99 75 40 01 00 00 00 28 9e 75 40 01 00 00 00
+    used by: main.toClipboard(4)
+g_140754f80 init=3a d6 37 40 01 00 00 00 d7 09 02 00 00 00 00 00 ->rdata len?=133591
+    used by: main.build(1)
+g_140754f88 init=d7 09 02 00 00 00 00 00 11 e0 39 40 01 00 00 00
+    used by: main.build(1)
+g_140754f90 init=11 e0 39 40 01 00 00 00 a6 11 02 00 00 00 00 00 ->rdata len?=135590
+    used by: main.build(1)
+g_140754f98 init=a6 11 02 00 00 00 00 00 e9 95 37 40 01 00 00 00
+    used by: main.build(1)
+g_140754fa0 init=e9 95 37 40 01 00 00 00 51 40 00 00 00 00 00 00 ->rdata len?=16465
+    used by: main.(*app).serve.func1(1)
+g_140754fa8 init=51 40 00 00 00 00 00 00 f8 ed 6e 40 01 00 00 00
+    used by: main.(*app).serve.func1(1)
+g_1407567a0 init=22 0a 72 40 01 00 00 00 54 b3 01 00 00 00 00 00
+    used by: main.init.func1(1)
+g_1407567a8 init=54 b3 01 00 00 00 00 00 54 b3 01 00 00 00 00 00
+    used by: main.init.func1(1)
+g_1407567b0 init=54 b3 01 00 00 00 00 00 00 00 00 00 00 00 00 00
+    used by: main.init.func1(1)
+g_1407567c0 init=c8 19 76 40 01 00 00 00 06 00 00 00 00 00 00 00
+    used by: main.readJSONMap(1)
+g_1407567c8 init=06 00 00 00 00 00 00 00 06 00 00 00 00 00 00 00
+    used by: main.readJSONMap(1)
+g_1407567d0 init=06 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+    used by: main.readJSONMap(1)
+g_1407567e0 init=80 fe 7a 40 01 00 00 00 f0 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756800 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756820 init=80 fe 7a 40 01 00 00 00 f0 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756840 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756860 init=80 fe 7a 40 01 00 00 00 f0 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756880 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_1407568a0 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func16(2)
+g_1407568c0 init=80 fe 7a 40 01 00 00 00 f0 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_1407568e0 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756900 init=80 fe 7a 40 01 00 00 00 f0 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756920 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756940 init=80 fe 7a 40 01 00 00 00 f0 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756960 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756980 init=80 fe 7a 40 01 00 00 00 f0 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_1407569a0 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_1407569c0 init=80 fe 7a 40 01 00 00 00 f0 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_1407569e0 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756a00 init=80 fe 7a 40 01 00 00 00 f0 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756a20 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756a40 init=80 fe 7a 40 01 00 00 00 f0 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756a60 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756a80 init=80 fe 7a 40 01 00 00 00 f0 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756aa0 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756ac0 init=80 fe 7a 40 01 00 00 00 f0 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756ae0 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func5.func1(2)
+g_140756b00 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func4(2)
+g_140756b20 init=80 fe 7a 40 01 00 00 00 d0 d4 6a 40 01 00 00 00
+    used by: main.(*app).serve.func3(2)
+g_140756b40 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func3(2)
+g_140756b60 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func2(2)
+g_140756b80 init=80 fe 7a 40 01 00 00 00 88 cf 6a 40 01 00 00 00
+    used by: main.(*app).serve.func1(2)
+g_140761840 init=26 06 b8 c0 ff 05 00 00 26 06 b8 c0 ff 05 00 00
+    used by: main.(*app).load(1) main.(*app).save(1) main.(*app).serve.func16(1) main.(*app).serve.func2(1) main.cli(2) main.init.func1(1) main.readJSONMap(1)
+g_140767de0 init=00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+    used by: main.builtIn(1) main.init(2)
+g_140767de8 init=00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+    used by: main.detectGame(1) main.init(2)
+g_140767df0 init=00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+    used by: main.(*app).state(1) main.map.init.0(2) main.settings.valid(5)
+g_140767e08 (bss)
+    used by: main.cli(9)
+g_140768970 (bss)
+    used by: main.main(1)
+g_140768978 (bss)
+    used by: main.main(1)
+g_140768980 (bss)
+    used by: main.main(1)
+g_1407af9a0 (bss)
+    used by: main.(*app).serve.func3(1) main.(*app).state(2) main.convert(2)
+g_1407af9b1 (bss)
+    used by: main.build(2)
+g_1407afc90 (bss)
+    used by: main.(*level).ray.func1(3) main.(*level).solid(2) main.(*room).ahead(2) main.(*scenario).box(8) main.(*scenario).me(5) main.(*scenario).space(9) main.build(2) main.clamp(2) main.convert(33) main.dodgeReach(3) main.findRoom(25) main.findRoom.func6(3) main.finish(6) main.parseSce(1) main.pushers(7) main.readJSONMap(2) main.turnAcc(3)
+g_1407afe50 (bss)
+    used by: main.(*app).add(2) main.(*app).load(2) main.(*app).make(1) main.(*app).refresh(2) main.(*app).scan(4) main.(*app).scan.func1(2) main.(*app).scan.func2(1) main.(*app).serve(30) main.(*app).serve.func1(2) main.(*app).serve.func10(1) main.(*app).serve.func11(1) main.(*app).serve.func12(1) main.(*app).serve.func15(2) main.(*app).serve.func16(2) main.(*app).serve.func17(3) main.(*app).serve.func18(1) main.(*app).serve.func2(1) main.(*app).serve.func3(1) main.(*app).serve.func4(2) main.(*app).serve.func5.func1(12) main.(*app).state(14) main.(*level).solid(2) main.arr(1) main.build(8) main.builtIn(1) main.builtIn.func2(1) main.clean(1) main.cli(2) main.convert(12) main.findRoom(5) main.findRoom.func1(1) main.finish(5) main.init(3) main.init.func1(1) main.list(1) main.main(5) main.main.gowrap2(1) main.map.init.0(5) main.parseSce(10) main.pickFolder(8) main.pickFolder.func1(2) main.pickSpawn(2) main.prism(3) main.pushers(1) main.readJSONMap(5) main.readReflexMap(5) main.readSce(1) main.realBots(1) main.safeConvert.func1(1) main.scenarioFolders(1) main.showError(1) main.steamPaths(1) main.toClipboard(8)
+g_1407b1200 (bss)
+    used by: main.findRoom(2)
+g_1407b1208 (bss)
+    used by: main.findRoom(1)
