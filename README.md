@@ -96,8 +96,14 @@ most the time you held fire.
   floating locked movement. Tracer's eyes are lower than Bastion's, so she hit this on
   scenarios where Bastion didn't.
 - The scene may now shrink to 60% (was 80%) so short heroes stand on the floor.
-- Scenarios without a walk area (no readable map, or a spawn outside the area) now use the
-  room's walls, or else the whole scene, instead of locking movement.
+- **No walls when unlocked.** Unlocked movement no longer keeps you inside the KovaaK's walk
+  area. You can walk anywhere; only Overwatch's own chamber walls stop you. Your walking
+  speed still comes from the scenario (a normal 5.5 m/s walk if it doesn't set one). Being
+  more than 1.5 m above or below your standing height still puts you back. This also means
+  scenarios without a walk area (no readable map, or a spawn outside the area) no longer
+  lock movement.
+- The bot still stays inside the KovaaK's room, so if you walk out of the room it won't
+  follow you out.
 
 ### Invisible floor for air-spawn scenarios
 When the scenario floats you (Fuglaa / XYZ / Voltaic-style air spawns), you can now walk on

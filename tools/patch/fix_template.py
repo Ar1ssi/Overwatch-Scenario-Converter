@@ -47,7 +47,7 @@ edit('menu: speed help',
      'Custom String("Bot speed, as in KovaaK\'s. Overwatch: the hero walks at its normal speed. Best scores only at 100%.")')
 edit('menu: movement help',
      'Custom String("Unlocked: walk around inside the area KovaaK\'s gives you. Only in scenarios where you stand on the ground.")',
-     'Custom String("Unlocked: walk around inside the area KovaaK\'s gives you. In the air you walk on an invisible floor.")')
+     'Custom String("Unlocked: walk anywhere, no walls hold you in. In the air you walk on an invisible floor.")')
 # Best scores: only at 100% (index 2), so the Overwatch entries don't count either
 edit('scores: size must be 100%',
      'Compare(Value In Array(Global.pctList, Global.sizeI), ==, 100)',
@@ -62,13 +62,19 @@ edit('scores: speed must be 100%',
 edit('movement: stand on the floor for short heroes too',
      'If(Compare(Divide(Subtract(Global.eyeH, 0.15), First Of(Global.sc)), >=, Multiply(Global.unit, 0.8)));',
      'If(Compare(Divide(Subtract(Global.eyeH, 0.15), First Of(Global.sc)), >=, Multiply(Global.unit, 0.6)));')
-edit('movement: always an area to walk in, also when floating',
+# Unlocked movement has no walls: the walk area is made unlimited (99999 units each
+# way and round-area radius), so holdPlayer never slows you down, pushes you back or
+# puts you back at an edge. Only the walking speed still comes from KovaaK's
+# (sc[11][5] when the scenario has one, else a normal 5.5 m/s walk). The "fell" check
+# (more than 1.5 m above or below your standing height) still puts you back up.
+# Works the same when floating, on the invisible floor.
+edit('movement: no walls when unlocked, also when floating',
      '''        Set Global Variable(free, And(And(Global.moveOn, Compare(Global.lift, ==, 0)), Compare(Count Of(Value In Array(Global.sc, 11)), >, 0)));
         If(Global.free);
             Set Global Variable(pTmp, Mapped Array(Value In Array(Global.sc, 11), Multiply(Current Array Element, Global.unit)));
 ''',
-     '''        "Where you can walk: the area KovaaK's gives, or else the room's walls, or else the whole scene"
-        Set Global Variable(pTmp, If-Then-Else(Compare(Count Of(Value In Array(Global.sc, 11)), >, 0), Value In Array(Global.sc, 11), If-Then-Else(Compare(Count Of(Value In Array(Global.sc, 5)), >, 6), Array(Value In Array(Value In Array(Global.sc, 5), 2), Value In Array(Value In Array(Global.sc, 5), 3), Value In Array(Value In Array(Global.sc, 5), 4), Value In Array(Value In Array(Global.sc, 5), 5), Value In Array(Value In Array(Global.sc, 5), 6), 0), Array(Value In Array(Value In Array(Global.sc, 10), 2), Value In Array(Value In Array(Global.sc, 10), 3), First Of(Value In Array(Global.sc, 10)), Value In Array(Value In Array(Global.sc, 10), 1), 99999, 0))));
+     '''        "Unlocked movement: no walls, walk anywhere. Only the walking speed comes from KovaaK's"
+        Set Global Variable(pTmp, Array(-99999, 99999, -99999, 99999, 99999, If-Then-Else(Compare(Count Of(Value In Array(Global.sc, 11)), >, 5), Value In Array(Value In Array(Global.sc, 11), 5), 0)));
         Set Global Variable(free, Global.moveOn);
         If(Global.free);
             Set Global Variable(pTmp, Mapped Array(Global.pTmp, Multiply(Current Array Element, Global.unit)));
