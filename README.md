@@ -66,6 +66,16 @@ normal hero select. Whenever you (re)spawn, the trainer puts its button and move
 back on, and during a run it puts you back where you were standing, as the old lock rule
 did after forcing Soldier.
 
+### Scoring: headshots count twice, misses count nothing
+The score is time on target × 391.3: shots landed × your weapon's time between shots, at
+most the time you held fire.
+- Every shot that lands a headshot now adds its time once more, so a headshot is worth
+  twice a body shot. It's counted once per shot, so shotgun pellets don't stack.
+- Missed shots add nothing and take nothing away.
+- The "On target %" accuracy line still shows hits against the time you held fire, so
+  misses lower it. It doesn't count headshots twice.
+- Kill-goal runs, scored by the time left, are unchanged.
+
 ### New Size and Speed option: "Overwatch"
 - **Size: Overwatch** puts the hero at its normal size whatever the target. It still shrinks
   with the whole scene on huge maps, the way the old default did.
@@ -97,7 +107,7 @@ is held. Workshop can't create real collision, so this is done with impulses. Ex
 feel slightly less crisp than real ground, because the server applies them.
 
 ### "Space used" meter
-The app adds a fixed element count for the template. I raised it by an estimated +290
+The app adds a fixed element count for the template. I raised it by an estimated +360
 (template), +33 (`walkHero`) and +20 (`flyHero`), so the meter still stops you before the
 code gets too big to paste. These are the only code bytes changed in the exe.
 

@@ -230,8 +230,55 @@ rule ("Soldier: 76 only (anyone who got in as another hero)") {
 
 ''')
 
+# ---------------------------------------------------------------- scoring
+# Score = time on target x 391.3 (shots landed x the gun's time between shots, at most
+# the time fire was held). Headshots now count twice: every shot that lands a headshot
+# adds its time once more (critTime, also capped at the time fire was held). One extra
+# per shot, so shotgun pellets don't stack. Missed shots add nothing; they only lower
+# the "On target %" accuracy line, which is unchanged. Kill-goal runs (score = time
+# left) are unchanged.
+NEW_PLAYER_VARS = ['critN', 'critAt']  # appended after the template's last player variable
+edit('score: new global for headshot time',
+     '        112: goScale\n    player:\n',
+     '        112: goScale\n        113: critTime\n    player:\n')
+edit('score: headshot counters reset every run',
+     '        Set Player Variable(Global.P, gunHits, 0);\n',
+     '''        Set Player Variable(Global.P, gunHits, 0);
+        Set Player Variable(Global.P, critN, 0);
+        Set Player Variable(Global.P, critAt, -1);
+''')
+edit('score: headshot time reset every run',
+     '        Set Global Variable(hitTime, 0);\n',
+     '''        Set Global Variable(hitTime, 0);
+        Set Global Variable(critTime, 0);
+''')
+edit('score: headshot time, worked out like hit time',
+     '            Set Global Variable(hitTime, Min(Divide(Multiply((Global.P).gunHits, (Global.P).gapSum), (Global.P).gapN), Global.fireTime));\n',
+     '''            Set Global Variable(hitTime, Min(Divide(Multiply((Global.P).gunHits, (Global.P).gapSum), (Global.P).gapN), Global.fireTime));
+            Set Global Variable(critTime, Min(Divide(Multiply((Global.P).critN, (Global.P).gapSum), (Global.P).gapN), Global.fireTime));
+''')
+edit('score: count one headshot per shot',
+     '    }\n}\n\nrule ("8. Bot dies")',
+     # The rule ends inside three open If blocks (the template leaves the closing End;s
+     # out at the end of a rule); close them first so this runs for every hit.
+     '''                End;
+            End;
+        End;
+        "Headshots count twice: a shot that lands a headshot adds its time once more"
+        If(And(Event Was Critical Hit, Compare((Global.P).critAt, !=, (Global.P).gunAt)));
+            Set Player Variable(Global.P, critAt, (Global.P).gunAt);
+            Modify Player Variable(Global.P, critN, Add, 1);
+        End;
+    }
+}
+
+rule ("8. Bot dies")''')
+edit('score: hit time plus headshot time (live score and result)',
+     'Multiply(Global.hitTime, 391.3043)',
+     'Multiply(Add(Global.hitTime, Global.critTime), 391.3043)',
+     2)
+
 # ---------------------------------------------------------------- apply
-NEW_PLAYER_VARS = []  # names appended after the template's last player variable
 
 for name, old, new, *times in EDITS:
     want = times[0] if times else 1
@@ -246,6 +293,37 @@ if NEW_PLAYER_VARS:
     last = int(m.group(1).strip().split('\n')[-1].split(':')[0])
     add = ''.join(f'        {last + 1 + i}: {v}\n' for i, v in enumerate(NEW_PLAYER_VARS))
     t = t[:m.end()] + add + t[m.end():]
+
+# Every action must sit at the block depth its indentation shows. Rules may end inside
+# open If blocks (Overwatch closes them at the end of the rule), so code added at the
+# end of a rule could silently land inside one; this catches that.
+import re as _re
+depth, inact, rname = 0, False, ''
+for i, line in enumerate(t.split('\n'), 1):
+    s = line.strip()
+    if line.startswith('rule ('):
+        rname, depth, inact = line, 0, False
+        continue
+    if s == 'actions {':
+        inact, depth = True, 0
+        continue
+    if inact and line == '    }':
+        inact = False
+        continue
+    if not inact or not s:
+        continue
+    ind = (len(line) - len(line.lstrip())) // 4 - 2
+    if s.startswith('End;'):
+        depth -= 1
+        expect = depth
+    elif s.startswith('Else If(') or s == 'Else;':
+        expect = depth - 1
+    else:
+        expect = depth
+    if ind != expect:
+        sys.exit(f'line {i} is indented for depth {ind} but sits at depth {expect} in {rname}: {s[:80]}')
+    if _re.match(r'(If\(|While\(|For Global Variable\(|For Player Variable\()', s):
+        depth += 1
 
 # Parentheses must still balance on every line (outside string literals)
 for i, line in enumerate(t.split('\n'), 1):

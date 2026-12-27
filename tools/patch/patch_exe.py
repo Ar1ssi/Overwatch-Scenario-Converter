@@ -47,7 +47,7 @@ for gva, base, data in [(0x140754f80, 0, A), (0x140754f90, offB, B)]:
 # template and for the optional subroutines. Raised by what the template edits add
 # (estimated, rounded up), so the meter doesn't let an oversized code through.
 CODE = [  # (va, original bytes, new bytes, what)
-    (0x1402c7f1e, '4d8d9226310000', '4d8d92' + struct.pack('<I', 12872).hex(), 'template base 12582 -> 12872'),
+    (0x1402c7f1e, '4d8d9226310000', '4d8d92' + struct.pack('<I', 12942).hex(), 'template base 12582 -> 12942'),
     (0x1402c7faf, '49bf0000000000f08d40', '49bf' + struct.pack('<d', 991.0).hex(), 'walkHero 958 -> 991'),
     (0x1402c7feb, '49bf0000000000206f40', '49bf' + struct.pack('<d', 269.0).hex(), 'flyHero 249 -> 269'),
 ]

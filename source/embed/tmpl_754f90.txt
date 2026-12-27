@@ -153,6 +153,7 @@ variables {
         110: textScale
         111: locksAt
         112: goScale
+        113: critTime
     player:
         0: goDir
         1: resShown
@@ -231,6 +232,8 @@ variables {
         74: hitWas
         75: profAt
         76: slot
+        77: critN
+        78: critAt
 }
 
 subroutines {
@@ -488,7 +491,7 @@ rule ("4. Create targets, menu and HUD") {
         "Countdown HUD"
         Create HUD Text(If-Then-Else(Compare(Global.state, ==, 2), Global.P, Null), Round To Integer(Subtract(Global.startT, Total Time Elapsed), Up), Value In Array(Global.names, Global.scn), If-Then-Else((Global.P).timed, Custom String("{0} bots. Take them all down as fast as you can.", (Global.P).goal), Value In Array(Global.descs, Global.scn)), Top, 1, Color(Yellow), Color(White), Color(Gray), Visible To and String, Default Visibility);
         "Run HUD"
-        Create HUD Text(If-Then-Else(Compare(Global.state, ==, 3), Global.P, Null), Custom String("{0}", If-Then-Else(And(Compare(Value In Array(Global.durList, Global.durI), !=, 9999), Not((Global.P).timed)), Round To Integer(Subtract(Global.endT, Total Time Elapsed), Up), Round To Integer(Subtract(Total Time Elapsed, Global.startT), Down))), Custom String("Score {0}   Best {1}", Round To Integer(If-Then-Else((Global.P).timed, Max(Subtract(Global.endT, Total Time Elapsed), 0), Multiply(Global.hitTime, 391.3043)), To Nearest), Value In Array(Global.best, Add(Global.scn, Multiply(Global.durI, Global.nSc)))), Custom String("On target {0}%", Round To Integer(Divide(Multiply(100, Global.hitTime), Max(Global.fireTime, 0.01)), To Nearest)), Top, 2, Color(White), Color(Yellow), Color(White), Visible To and String, Default Visibility);
+        Create HUD Text(If-Then-Else(Compare(Global.state, ==, 3), Global.P, Null), Custom String("{0}", If-Then-Else(And(Compare(Value In Array(Global.durList, Global.durI), !=, 9999), Not((Global.P).timed)), Round To Integer(Subtract(Global.endT, Total Time Elapsed), Up), Round To Integer(Subtract(Total Time Elapsed, Global.startT), Down))), Custom String("Score {0}   Best {1}", Round To Integer(If-Then-Else((Global.P).timed, Max(Subtract(Global.endT, Total Time Elapsed), 0), Multiply(Add(Global.hitTime, Global.critTime), 391.3043)), To Nearest), Value In Array(Global.best, Add(Global.scn, Multiply(Global.durI, Global.nSc)))), Custom String("On target {0}%", Round To Integer(Divide(Multiply(100, Global.hitTime), Max(Global.fireTime, 0.01)), To Nearest)), Top, 2, Color(White), Color(Yellow), Color(White), Visible To and String, Default Visibility);
         Create HUD Text(If-Then-Else(Or(Compare(Global.state, ==, 3), Compare(Global.state, ==, 2)), Global.P, Null), Null, Null, Custom String("{0} {1}\n{2} Restart", Input Binding String(Button(Interact)), If-Then-Else(Compare(Value In Array(Global.durList, Global.durI), ==, 9999), Custom String("Finish"), Custom String("Menu")), Input Binding String(Button(Reload))), Left, 0, Color(White), Color(White), Color(Gray), Visible To and String, Default Visibility);
         "Which bot, and its health"
         Create Progress Bar HUD Text(If-Then-Else(And(Compare(Global.state, ==, 3), Compare((Global.P).goal, >, 0)), Global.P, Null), If-Then-Else(Global.alive, If-Then-Else(Compare(Value In Array(Global.bot, 18), >, 0), Max(Subtract(100, Divide(Multiply(100, Global.burnt), Value In Array(Global.bot, 18))), 0), Multiply(100, Subtract(1, Divide(Subtract(Total Time Elapsed, (Global.P).bornAt), Value In Array(Global.bot, 17))))), 0), If-Then-Else(Global.alive, Custom String("Bot {0} / {1}", Min(Add((Global.P).kills, 1), (Global.P).goal), (Global.P).goal), Custom String("Next: {0} / {1}", Min(Add((Global.P).kills, 1), (Global.P).goal), (Global.P).goal)), Top, 3, Color(Green), Color(White), Visible To and Values, Default Visibility);
@@ -712,6 +715,7 @@ rule ("Subroutine startRun") {
         Set Player Variable(Global.P, crits, 0);
         Set Global Variable(fireTime, 0);
         Set Global Variable(hitTime, 0);
+        Set Global Variable(critTime, 0);
         Set Global Variable(alive, False);
         Set Global Variable(startT, Add(Global.now, If-Then-Else(Global.quickStart, 1, 3)));
         Set Global Variable(pace, Divide(Value In Array(Global.pctList, Global.speedI), 100));
@@ -757,6 +761,8 @@ rule ("Subroutine startRun") {
         Destroy All Effects;
         Call Subroutine(drawRoom);
         Set Player Variable(Global.P, gunHits, 0);
+        Set Player Variable(Global.P, critN, 0);
+        Set Player Variable(Global.P, critAt, -1);
         Set Player Variable(Global.P, gunAt, 0);
         Set Player Variable(Global.P, gunGap, 9);
         Set Player Variable(Global.P, gapSum, 0);
@@ -1975,6 +1981,7 @@ rule ("Subroutine runTick") {
         "The game decides what P.hits. Shots landed x time per shot = time on target, whatever gun you use"
         If(Compare((Global.P).gapN, >, 0));
             Set Global Variable(hitTime, Min(Divide(Multiply((Global.P).gunHits, (Global.P).gapSum), (Global.P).gapN), Global.fireTime));
+            Set Global Variable(critTime, Min(Divide(Multiply((Global.P).critN, (Global.P).gapSum), (Global.P).gapN), Global.fireTime));
         End;
     }
 }
@@ -1989,7 +1996,7 @@ rule ("Subroutine finishRun") {
         Set Player Variable(Global.P, resKills, (Global.P).kills);
         Set Player Variable(Global.P, resTimed, (Global.P).timed);
         Set Player Variable(Global.P, resTime, Divide(Round To Integer(Multiply(10, Subtract(Global.now, Global.startT)), To Nearest), 10));
-        Set Player Variable(Global.P, resScore, If-Then-Else((Global.P).timed, If-Then-Else(Compare((Global.P).kills, >=, (Global.P).goal), Divide(Round To Integer(Multiply(10, Subtract(Global.endT, Global.now)), To Nearest), 10), 0), Round To Integer(If-Then-Else((Global.P).timed, Max(Subtract(Global.endT, Total Time Elapsed), 0), Multiply(Global.hitTime, 391.3043)), To Nearest)));
+        Set Player Variable(Global.P, resScore, If-Then-Else((Global.P).timed, If-Then-Else(Compare((Global.P).kills, >=, (Global.P).goal), Divide(Round To Integer(Multiply(10, Subtract(Global.endT, Global.now)), To Nearest), 10), 0), Round To Integer(If-Then-Else((Global.P).timed, Max(Subtract(Global.endT, Total Time Elapsed), 0), Multiply(Add(Global.hitTime, Global.critTime), 391.3043)), To Nearest)));
         Set Player Variable(Global.P, resKey, Add(Global.scn, Multiply(Global.durI, Global.nSc)));
         Set Player Variable(Global.P, resPrev, Value In Array(Global.best, (Global.P).resKey));
         Set Player Variable(Global.P, resStd, And(And(And(Compare(Value In Array(Global.durList, Global.durI), !=, 9999), Compare(Global.sizeI, ==, 2)), Compare(Global.speedI, ==, 2)), Or(Not((Global.P).timed), Compare((Global.P).kills, >=, (Global.P).goal))));
@@ -2125,6 +2132,14 @@ rule ("7. Bot takes damage") {
                 If(Compare((Event Player).gapNow, <=, Multiply((Global.P).gunGap, 1.4)));
                     Modify Player Variable(Global.P, gapSum, Add, (Event Player).gapNow);
                     Modify Player Variable(Global.P, gapN, Add, 1);
+                End;
+            End;
+        End;
+        "Headshots count twice: a shot that lands a headshot adds its time once more"
+        If(And(Event Was Critical Hit, Compare((Global.P).critAt, !=, (Global.P).gunAt)));
+            Set Player Variable(Global.P, critAt, (Global.P).gunAt);
+            Modify Player Variable(Global.P, critN, Add, 1);
+        End;
     }
 }
 
