@@ -72,6 +72,21 @@ normal hero select. Whenever you (re)spawn, the trainer puts its button and move
 back on, and during a run it puts you back where you were standing, as the old lock rule
 did after forcing Soldier.
 
+Secondary fire works during countdowns and runs now, like primary fire, so Widowmaker,
+Ashe and Ana can scope. It used to be blocked to stop Soldier's rockets. In the menu both
+are still blocked, and right click still steps back through options.
+
+### New option: Accel
+A new menu option, alone in a third row under the others, switches between **Accel:
+KovaaK's** (the default) and **Accel: Overwatch**.
+- Overwatch: walking bots keep KovaaK's top speed, and the Speed % setting, but speed up,
+  slow down and turn with the game's own near-instant acceleration instead of KovaaK's.
+- Speed: Overwatch already uses the game's acceleration.
+- "Reset options" turns Accel back to KovaaK's.
+- Best scores are only kept with KovaaK's acceleration.
+- Hovering and flying bots aren't affected; their acceleration is part of the KovaaK's path
+  they follow.
+
 ### Scoring: headshots count twice, misses count nothing
 The score is time on target × 391.3: shots landed × your weapon's time between shots, at
 most the time you held fire.
@@ -126,8 +141,8 @@ is held. Workshop can't create real collision, so this is done with impulses. Ex
 feel slightly less crisp than real ground, because the server applies them.
 
 ### "Space used" meter
-The app adds a fixed element count for the template. I raised it by an estimated +360
-(template), +40 (`walkHero`) and +20 (`flyHero`), so the meter still stops you before the
+The app adds a fixed element count for the template. I raised it by an estimated +400
+(template), +55 (`walkHero`) and +20 (`flyHero`), so the meter still stops you before the
 code gets too big to paste. These are the only code bytes changed in the exe.
 
 ## Not possible

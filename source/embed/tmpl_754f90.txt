@@ -154,6 +154,7 @@ variables {
         111: locksAt
         112: goScale
         113: critTime
+        114: owAccel
     player:
         0: goDir
         1: resShown
@@ -310,6 +311,7 @@ rule ("Initialize global variables") {
         Set Global Variable(speedI, 2);
         Set Global Variable(sound, True);
         Set Global Variable(quickStart, False);
+        Set Global Variable(owAccel, False);
         Set Global Variable(hover, -1);
         Set Global Variable(textScale, 1.2);
     }
@@ -352,7 +354,7 @@ rule ("1. Set up data") {
         Set Global Variable(airList, Array(Hero(Wrecking Ball), Hero(Zenyatta), Hero(Echo), Hero(Pharah), Hero(Mercy), Hero(Winston), Hero(Jetpack Cat), Hero(Orisa)));
         Set Global Variable(defs, Array(987010));
         Call Subroutine(loadDefs);
-        Set Global Variable(optDesc, Array(Custom String("KovaaK's: every scenario's own time limit, or until all its bots are down. Each setting keeps its own best scores."), Custom String("Bot size, matched to the KovaaK's target. Overwatch: the hero's normal size. Best scores only at 100%."), Custom String("Bot speed, as in KovaaK's. Overwatch: the hero walks at its normal speed. Best scores only at 100%."), Custom String("Menu, start and finish sounds."), Custom String("3 second countdown, or 1 second for fast restarts."), Custom String("The hero for walking bots, and for tall ones in the air."), Custom String("The hero for round targets in the air. Wrecking Ball is rolled up and shrunk to the size of the target."), Custom String("Unlocked: walk anywhere, no walls hold you in. In the air you walk on an invisible floor."), Custom String("Thin lines that show the walls of the KovaaK's map. The bot stays inside them either way."), Custom String("Puts every option back to the defaults you picked in the app.")));
+        Set Global Variable(optDesc, Array(Custom String("KovaaK's: every scenario's own time limit, or until all its bots are down. Each setting keeps its own best scores."), Custom String("Bot size, matched to the KovaaK's target. Overwatch: the hero's normal size. Best scores only at 100%."), Custom String("Bot speed, as in KovaaK's. Overwatch: the hero walks at its normal speed. Best scores only at 100%."), Custom String("Menu, start and finish sounds."), Custom String("3 second countdown, or 1 second for fast restarts."), Custom String("The hero for walking bots, and for tall ones in the air."), Custom String("The hero for round targets in the air. Wrecking Ball is rolled up and shrunk to the size of the target."), Custom String("Unlocked: walk anywhere, no walls hold you in. In the air you walk on an invisible floor."), Custom String("Thin lines that show the walls of the KovaaK's map. The bot stays inside them either way."), Custom String("Puts every option back to the defaults you picked in the app."), Custom String("Overwatch: walking bots keep their speed but speed up, stop and turn as fast as a hero. Best scores only on KovaaK's.")));
         Set Global Variable(textScale, Workshop Setting Real(Custom String("Aim trainer"), Custom String("Menu text size"), 1.2, 0.5, 3, 1));
         Set Global Variable(quickStart, Workshop Setting Toggle(Custom String("Aim trainer"), Custom String("Quick 1 second countdown"), False, 2));
         Disable Built-In Game Mode Scoring;
@@ -483,8 +485,8 @@ rule ("4. Create targets, menu and HUD") {
             Create In-World Text(If-Then-Else(And(Compare(Global.state, ==, 1), Compare(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Evaluate Once(Global.k))), >=, 0)), Global.P, Null), Custom String("Best: {0}", If-Then-Else(Compare(Value In Array(Global.best, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Evaluate Once(Global.k))), Multiply(Global.durI, Global.nSc))), >, 0), If-Then-Else(Compare(Value In Array(Global.bestAcc, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Evaluate Once(Global.k))), Multiply(Global.durI, Global.nSc))), >, 0), Custom String("{0} ({1}%)", Value In Array(Global.best, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Evaluate Once(Global.k))), Multiply(Global.durI, Global.nSc))), Value In Array(Global.bestAcc, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Evaluate Once(Global.k))), Multiply(Global.durI, Global.nSc)))), Value In Array(Global.best, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Evaluate Once(Global.k))), Multiply(Global.durI, Global.nSc)))), Custom String("-"))), Add(Global.orgBack, Vector(Subtract(5.3, Multiply(10.6, Round To Integer(Divide(Global.k, 4), Down))), Value In Array(Array(5.75, 4.75, 3.4, 2.4), Modulo(Global.k, 4)), 12)), Multiply(Global.textScale, 0.75), Do Not Clip, Visible To and String, Color(Aqua), Default Visibility);
         End;
         Create In-World Text(If-Then-Else(Compare(Global.state, ==, 1), Global.P, Null), Custom String("OPTIONS  (left click next, right click back)"), Add(Global.orgBack, Vector(0, 1.7, 12)), Global.textScale, Do Not Clip, Visible To, Color(Orange), Default Visibility);
-        For Global Variable(k, 0, 10, 1);
-            Create In-World Text(If-Then-Else(Compare(Global.state, ==, 1), Global.P, Null), Value In Array(Array(If-Then-Else(Compare(Global.durI, >, 2), Value In Array(Array(Custom String("Time: Endless"), Custom String("Time: KovaaK's")), Subtract(Global.durI, 3)), Custom String("Time: {0}s", Value In Array(Global.durList, Global.durI))), If-Then-Else(Compare(Global.sizeI, ==, 6), Custom String("Size: Overwatch"), Custom String("Size: {0}%", Value In Array(Global.pctList, Global.sizeI))), If-Then-Else(Compare(Global.speedI, ==, 6), Custom String("Speed: Overwatch"), Custom String("Speed: {0}%", Value In Array(Global.pctList, Global.speedI))), Custom String("Sounds: {0}", If-Then-Else(Global.sound, Custom String("On"), Custom String("Off"))), Custom String("Countdown: {0}s", If-Then-Else(Global.quickStart, 1, 3)), If-Then-Else(Compare(Global.botI, ==, 16), Custom String("Bot: Baby D.Va"), Custom String("Bot: {0}", Value In Array(Global.botList, Global.botI))), Custom String("Air bot: {0}", Value In Array(Global.airList, Global.airI)), Custom String("Movement: {0}", If-Then-Else(Global.moveOn, Custom String("Unlocked"), Custom String("Locked"))), Custom String("Map outline: {0}", If-Then-Else(Global.outline, Custom String("On"), Custom String("Off"))), Custom String("Reset options")), Evaluate Once(Global.k)), Add(Global.orgBack, Vector(Subtract(8.4, Multiply(4.2, Modulo(Global.k, 5))), Subtract(1, Multiply(0.8, Round To Integer(Divide(Global.k, 5), Down))), 12)), Global.textScale, Do Not Clip, Visible To String and Color, If-Then-Else(Compare(Global.hover, ==, Add(Evaluate Once(Global.k), 30)), Color(Yellow), Color(Sky Blue)), Default Visibility);
+        For Global Variable(k, 0, 11, 1);
+            Create In-World Text(If-Then-Else(Compare(Global.state, ==, 1), Global.P, Null), Value In Array(Array(If-Then-Else(Compare(Global.durI, >, 2), Value In Array(Array(Custom String("Time: Endless"), Custom String("Time: KovaaK's")), Subtract(Global.durI, 3)), Custom String("Time: {0}s", Value In Array(Global.durList, Global.durI))), If-Then-Else(Compare(Global.sizeI, ==, 6), Custom String("Size: Overwatch"), Custom String("Size: {0}%", Value In Array(Global.pctList, Global.sizeI))), If-Then-Else(Compare(Global.speedI, ==, 6), Custom String("Speed: Overwatch"), Custom String("Speed: {0}%", Value In Array(Global.pctList, Global.speedI))), Custom String("Sounds: {0}", If-Then-Else(Global.sound, Custom String("On"), Custom String("Off"))), Custom String("Countdown: {0}s", If-Then-Else(Global.quickStart, 1, 3)), If-Then-Else(Compare(Global.botI, ==, 16), Custom String("Bot: Baby D.Va"), Custom String("Bot: {0}", Value In Array(Global.botList, Global.botI))), Custom String("Air bot: {0}", Value In Array(Global.airList, Global.airI)), Custom String("Movement: {0}", If-Then-Else(Global.moveOn, Custom String("Unlocked"), Custom String("Locked"))), Custom String("Map outline: {0}", If-Then-Else(Global.outline, Custom String("On"), Custom String("Off"))), Custom String("Reset options"), Custom String("Accel: {0}", If-Then-Else(Global.owAccel, Custom String("Overwatch"), Custom String("KovaaK's")))), Evaluate Once(Global.k)), Add(Global.orgBack, Vector(Subtract(8.4, Multiply(4.2, Modulo(Global.k, 5))), Subtract(1, Multiply(0.8, Round To Integer(Divide(Global.k, 5), Down))), 12)), Global.textScale, Do Not Clip, Visible To String and Color, If-Then-Else(Compare(Global.hover, ==, Add(Evaluate Once(Global.k), 30)), Color(Yellow), Color(Sky Blue)), Default Visibility);
         End;
         "Menu HUD"
         Create HUD Text(If-Then-Else(Compare(Global.state, ==, 1), Global.P, Null), If-Then-Else((Global.P).resShown, Null, Custom String("hundred's aim trainer")), If-Then-Else(Compare(Global.hover, <, 0), Custom String("Aim at a scenario and shoot"), If-Then-Else(Compare(Global.hover, >=, 30), Value In Array(Global.optDesc, Subtract(Global.hover, 30)), If-Then-Else(Compare(Global.hover, ==, 20), Custom String("Left click: next page. Right click: previous page."), Value In Array(Global.descs, Value In Array(Global.spot, Add(Multiply(Global.page, 8), Global.hover)))))), If-Then-Else(And(Compare(Global.hover, >=, 0), Compare(Global.hover, <, 8)), Custom String("Best {0}  |  Runs {1}  |  Average {2}", Value In Array(Global.best, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Global.hover)), Multiply(Global.durI, Global.nSc))), Value In Array(Global.runs, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Global.hover)), Multiply(Global.durI, Global.nSc))), Round To Integer(Divide(Value In Array(Global.total, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Global.hover)), Multiply(Global.durI, Global.nSc))), Max(Value In Array(Global.runs, Add(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Global.hover)), Multiply(Global.durI, Global.nSc))), 1)), To Nearest)), Custom String(" ")), Top, 9, Color(Orange), Color(White), Color(Gray), Visible To and String, Default Visibility);
@@ -552,10 +554,11 @@ rule ("Subroutine applyLocks") {
         Set Global Variable(locksAt, Add(Global.now, 1));
         If(Or(Compare(Global.state, ==, 3), Compare(Global.state, ==, 2)));
             Allow Button(Global.P, Button(Primary Fire));
+            Allow Button(Global.P, Button(Secondary Fire));
         Else;
             Disallow Button(Global.P, Button(Primary Fire));
+            Disallow Button(Global.P, Button(Secondary Fire));
         End;
-        Disallow Button(Global.P, Button(Secondary Fire));
         Disallow Button(Global.P, Button(Ability 1));
         Disallow Button(Global.P, Button(Ability 2));
         Disallow Button(Global.P, Button(Ultimate));
@@ -629,9 +632,9 @@ rule ("Subroutine menuTick") {
                 If(Compare(Value In Array(Global.spot, Add(Multiply(Global.page, 8), Global.hover)), <, 0));
                     Set Global Variable(hover, -1);
                 End;
-            Else If(And(And(Compare(Global.hy, >, -0.2), Compare(Global.hy, <, 1.4)), Compare(Absolute Value(Global.hx), <=, 10.5)));
-                Set Global Variable(hover, Add(Add(30, If-Then-Else(Compare(Global.hy, >, 0.6), 0, 5)), Round To Integer(Divide(Subtract(8.4, Global.hx), 4.2), To Nearest)));
-                If(Compare(Global.hover, >, 39));
+            Else If(And(And(Compare(Global.hy, >, -1), Compare(Global.hy, <, 1.4)), Compare(Absolute Value(Global.hx), <=, 10.5)));
+                Set Global Variable(hover, Add(Add(30, If-Then-Else(Compare(Global.hy, >, 0.6), 0, If-Then-Else(Compare(Global.hy, >, -0.2), 5, 10))), Round To Integer(Divide(Subtract(8.4, Global.hx), 4.2), To Nearest)));
+                If(Compare(Global.hover, >, 40));
                     Set Global Variable(hover, -1);
                 End;
             End;
@@ -679,8 +682,11 @@ rule ("Subroutine menuTick") {
             Set Global Variable(moveOn, Not(Global.moveOn));
         Else If(Compare(Global.hover, ==, 38));
             Set Global Variable(outline, Not(Global.outline));
+        Else If(Compare(Global.hover, ==, 40));
+            Set Global Variable(owAccel, Not(Global.owAccel));
         Else;
             Call Subroutine(loadDefs);
+            Set Global Variable(owAccel, False);
             Set Global Variable(quickStart, Value In Array(Global.defs, 8));
         End;
     }
@@ -1704,12 +1710,15 @@ rule ("Subroutine walkHero") {
         If(Not((Global.P).blocked));
             Call Subroutine(unpin);
         End;
-        "Speed Overwatch: the hero walks the way it normally does"
-        If(Compare(Global.speedI, ==, 6));
+        "Speed Overwatch or Accel Overwatch: the hero speeds up, slows down and turns the game's own way"
+        If(Or(Compare(Global.speedI, ==, 6), Global.owAccel));
             Set Player Variable(Global.P, walkV, Multiply(Velocity Of(Global.b), Vector(1, 0, 1)));
+        End;
+        "Speed Overwatch: and at the hero's normal speed"
+        If(Compare(Global.speedI, ==, 6));
             Set Move Speed(Global.b, 100);
         End;
-        If(And(Not((Global.P).pinned), Compare(Global.speedI, !=, 6)));
+        If(And(Not((Global.P).pinned), And(Compare(Global.speedI, !=, 6), Not(Global.owAccel))));
             "Speeds up, slows down and turns around as fast as in KovaaK's. The hero then walks at that speed"
             Set Global Variable(goV, Subtract(Multiply(Multiply(Multiply(Multiply(Multiply((Global.b).goDir, (Global.b).goMag), Value In Array(Global.bot, 3)), Global.pace), (Global.P).mul), Global.unit), (Global.P).walkV));
             Modify Player Variable(Global.P, walkV, Add, Multiply(Global.goV, Min(Divide(Multiply(Multiply(Multiply(Value In Array(Global.bot, 4), Global.pace), Global.unit), Global.dt), Max(Magnitude Of(Global.goV), 0.001)), 1)));
@@ -2006,7 +2015,7 @@ rule ("Subroutine finishRun") {
         Set Player Variable(Global.P, resScore, If-Then-Else((Global.P).timed, If-Then-Else(Compare((Global.P).kills, >=, (Global.P).goal), Divide(Round To Integer(Multiply(10, Subtract(Global.endT, Global.now)), To Nearest), 10), 0), Round To Integer(If-Then-Else((Global.P).timed, Max(Subtract(Global.endT, Total Time Elapsed), 0), Multiply(Add(Global.hitTime, Global.critTime), 391.3043)), To Nearest)));
         Set Player Variable(Global.P, resKey, Add(Global.scn, Multiply(Global.durI, Global.nSc)));
         Set Player Variable(Global.P, resPrev, Value In Array(Global.best, (Global.P).resKey));
-        Set Player Variable(Global.P, resStd, And(And(And(Compare(Value In Array(Global.durList, Global.durI), !=, 9999), Compare(Global.sizeI, ==, 2)), Compare(Global.speedI, ==, 2)), Or(Not((Global.P).timed), Compare((Global.P).kills, >=, (Global.P).goal))));
+        Set Player Variable(Global.P, resStd, And(And(And(Compare(Value In Array(Global.durList, Global.durI), !=, 9999), Compare(Global.sizeI, ==, 2)), And(Compare(Global.speedI, ==, 2), Not(Global.owAccel))), Or(Not((Global.P).timed), Compare((Global.P).kills, >=, (Global.P).goal))));
         Set Player Variable(Global.P, resAcc, Divide(Multiply(100, Global.hitTime), Max(Global.fireTime, 0.01)));
         If((Global.P).resStd);
             If(Compare((Global.P).resScore, >, Value In Array(Global.best, (Global.P).resKey)));

@@ -52,9 +52,9 @@ edit('menu: movement help',
 edit('scores: size must be 100%',
      'Compare(Value In Array(Global.pctList, Global.sizeI), ==, 100)',
      'Compare(Global.sizeI, ==, 2)')
-edit('scores: speed must be 100%',
+edit('scores: speed must be 100%, with KovaaK acceleration',
      'Compare(Value In Array(Global.pctList, Global.speedI), ==, 100)',
-     'Compare(Global.speedI, ==, 2)')
+     'And(Compare(Global.speedI, ==, 2), Not(Global.owAccel))')
 
 # ---------------------------------------------------------------- movement
 # Short heroes (Tracer) have low eyes: the scene may now shrink to 60% (was 80%)
@@ -155,12 +155,15 @@ edit("speed: Overwatch skips KovaaK's acceleration",
      '''        If(Not((Global.P).pinned));
             "Speeds up, slows down and turns around as fast as in KovaaK's. The hero then walks at that speed"
 ''',
-     '''        "Speed Overwatch: the hero walks the way it normally does"
-        If(Compare(Global.speedI, ==, 6));
+     '''        "Speed Overwatch or Accel Overwatch: the hero speeds up, slows down and turns the game's own way"
+        If(Or(Compare(Global.speedI, ==, 6), Global.owAccel));
             Set Player Variable(Global.P, walkV, Multiply(Velocity Of(Global.b), Vector(1, 0, 1)));
+        End;
+        "Speed Overwatch: and at the hero's normal speed"
+        If(Compare(Global.speedI, ==, 6));
             Set Move Speed(Global.b, 100);
         End;
-        If(And(Not((Global.P).pinned), Compare(Global.speedI, !=, 6)));
+        If(And(Not((Global.P).pinned), And(Compare(Global.speedI, !=, 6), Not(Global.owAccel))));
             "Speeds up, slows down and turns around as fast as in KovaaK's. The hero then walks at that speed"
 ''')
 edit('speed: Overwatch skips the speed nudge',
@@ -305,6 +308,54 @@ edit('countdown: no 1 second countdown with Baby D.Va',
 edit('countdown: a new Baby D.Va bot gets 3 seconds',
      'Set Global Variable(startT, Add(Global.now, If-Then-Else(Global.quickStart, 1, 3)));',
      'Set Global Variable(startT, Add(Global.now, If-Then-Else(And(Global.quickStart, Or(Compare(Global.botI, !=, 16), (Global.P).keepBot)), 1, 3)));')
+
+# ---------------------------------------------------------------- Accel option
+# New menu option "Accel: KovaaK's / Overwatch" (owAccel). Overwatch: walking bots keep
+# KovaaK's top speed (and the Speed % setting) but speed up, slow down and turn with the
+# game's own near-instant acceleration instead of KovaaK's. It sits alone in a third
+# row under the other options (k = 10, hover 40). "Reset options" turns it off.
+edit('accel: new global',
+     '        113: critTime\n    player:\n',
+     '        113: critTime\n        114: owAccel\n    player:\n')
+edit('accel: off at start',
+     '        Set Global Variable(sound, True);\n        Set Global Variable(quickStart, False);\n',
+     '        Set Global Variable(sound, True);\n        Set Global Variable(quickStart, False);\n        Set Global Variable(owAccel, False);\n')
+edit('accel: menu text (11th option)',
+     'Custom String("Map outline: {0}", If-Then-Else(Global.outline, Custom String("On"), Custom String("Off"))), Custom String("Reset options")), Evaluate Once(Global.k))',
+     'Custom String("Map outline: {0}", If-Then-Else(Global.outline, Custom String("On"), Custom String("Off"))), Custom String("Reset options"), Custom String("Accel: {0}", If-Then-Else(Global.owAccel, Custom String("Overwatch"), Custom String("KovaaK\'s")))), Evaluate Once(Global.k))')
+edit('accel: draw 11 options',
+     'For Global Variable(k, 0, 10, 1);',
+     'For Global Variable(k, 0, 11, 1);')
+edit('accel: aim at the third row',
+     '            Else If(And(And(Compare(Global.hy, >, -0.2), Compare(Global.hy, <, 1.4)), Compare(Absolute Value(Global.hx), <=, 10.5)));\n'
+     '                Set Global Variable(hover, Add(Add(30, If-Then-Else(Compare(Global.hy, >, 0.6), 0, 5)), Round To Integer(Divide(Subtract(8.4, Global.hx), 4.2), To Nearest)));\n'
+     '                If(Compare(Global.hover, >, 39));\n',
+     '            Else If(And(And(Compare(Global.hy, >, -1), Compare(Global.hy, <, 1.4)), Compare(Absolute Value(Global.hx), <=, 10.5)));\n'
+     '                Set Global Variable(hover, Add(Add(30, If-Then-Else(Compare(Global.hy, >, 0.6), 0, If-Then-Else(Compare(Global.hy, >, -0.2), 5, 10))), Round To Integer(Divide(Subtract(8.4, Global.hx), 4.2), To Nearest)));\n'
+     '                If(Compare(Global.hover, >, 40));\n')
+edit('accel: clicking it toggles it, reset turns it off',
+     '            Set Global Variable(outline, Not(Global.outline));\n        Else;\n            Call Subroutine(loadDefs);\n',
+     '            Set Global Variable(outline, Not(Global.outline));\n        Else If(Compare(Global.hover, ==, 40));\n            Set Global Variable(owAccel, Not(Global.owAccel));\n        Else;\n            Call Subroutine(loadDefs);\n            Set Global Variable(owAccel, False);\n')
+edit('accel: help text',
+     'Custom String("Puts every option back to the defaults you picked in the app.")));',
+     'Custom String("Puts every option back to the defaults you picked in the app."), Custom String("Overwatch: walking bots keep their speed but speed up, stop and turn as fast as a hero. Best scores only on KovaaK\'s.")));')
+
+# ---------------------------------------------------------------- secondary fire
+# Secondary fire was always blocked (Soldier's rockets). With any hero allowed it is
+# needed (Widowmaker, Ashe and Ana scope with it): allowed in countdowns and runs, blocked
+# in the menu, exactly like primary fire. The menu still reads right click to go back.
+edit('fire: secondary like primary',
+     '            Allow Button(Global.P, Button(Primary Fire));\n'
+     '        Else;\n'
+     '            Disallow Button(Global.P, Button(Primary Fire));\n'
+     '        End;\n'
+     '        Disallow Button(Global.P, Button(Secondary Fire));\n',
+     '            Allow Button(Global.P, Button(Primary Fire));\n'
+     '            Allow Button(Global.P, Button(Secondary Fire));\n'
+     '        Else;\n'
+     '            Disallow Button(Global.P, Button(Primary Fire));\n'
+     '            Disallow Button(Global.P, Button(Secondary Fire));\n'
+     '        End;\n')
 
 # ---------------------------------------------------------------- debug line
 # With "Debug line" on (the debug template), a second line shows what the bot really
