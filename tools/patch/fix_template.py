@@ -117,8 +117,12 @@ edit('size: new global for the bot scale',
 edit('size: worked out for every target',
      '        Set Global Variable(curH, Multiply(Multiply(Value In Array(Global.bot, 1), Global.unit), Global.dTmp));\n',
      '''        Set Global Variable(curH, Multiply(Multiply(Value In Array(Global.bot, 1), Global.unit), Global.dTmp));
-        "Bot size: Soldier (0.35 m to each side) is as wide as the target, other heroes get the same scale. Size Overwatch: normal size. Walking bots follow this every frame"
-        Set Global Variable(goScale, If-Then-Else(Compare(Global.sizeI, ==, 6), Min(Divide(Global.unit, 0.005), 1), Divide(Global.curR, 0.35)));
+        "Bot size: Soldier (0.35 m to each side) is as wide as the target, other heroes get the same scale. Size Overwatch: exactly the hero's normal size. Walking bots follow this every frame"
+        Set Global Variable(goScale, If-Then-Else(Compare(Global.sizeI, ==, 6), 1, Divide(Global.curR, 0.35)));
+        "Speed Overwatch: this bot's top speed becomes a normal Overwatch walk (5.5 m/s), the rest of its movement (flying, hovering, jumps, dashes) scales with it"
+        If(Compare(Global.speedI, ==, 6));
+            Set Global Variable(pace, If-Then-Else(Compare(Multiply(Value In Array(Global.bot, 3), Global.unit), >, 0.5), Divide(5.5, Multiply(Value In Array(Global.bot, 3), Global.unit)), 1));
+        End;
 ''')
 edit('size: walking bots',
      '''        "Huge maps: everything is drawn smaller, so the hero is too"
@@ -137,8 +141,8 @@ edit('size: flying bots',
      '''        "Round targets: as big as in KovaaK's. Others: normal size, shrunk only as much as the whole scene"
         Set Player Variable(Global.b, goSize, If-Then-Else(Compare(Hero Of(Global.b), ==, Hero(Wrecking Ball)), Divide(Multiply(2, Add(Global.curR, Global.curH)), (Global.b).tall), Divide(Multiply(Min(Divide(Global.unit, 0.006), 1), Value In Array(Global.pctList, Global.sizeI)), 100)));
 ''',
-     '''        "Wrecking Ball: exactly as big as a round target. Other heroes on round targets: normal size. Tall targets: Soldier as wide as the target, others the same scale. Size Overwatch: normal size"
-        Set Player Variable(Global.b, goSize, If-Then-Else(And(Compare(Global.sizeI, !=, 6), Compare(Hero Of(Global.b), ==, Hero(Wrecking Ball))), Divide(Multiply(2, Add(Global.curR, Global.curH)), (Global.b).tall), If-Then-Else(Or(Compare(Global.sizeI, ==, 6), Compare(Global.curH, ==, 0)), Divide(Multiply(Min(Divide(Global.unit, 0.006), 1), Value In Array(Global.pctList, Global.sizeI)), 100), Divide(Global.curR, 0.35))));
+     '''        "Wrecking Ball: exactly as big as a round target. Other heroes on round targets: normal size. Tall targets: Soldier as wide as the target, others the same scale. Size Overwatch: exactly normal size"
+        Set Player Variable(Global.b, goSize, If-Then-Else(Compare(Global.sizeI, ==, 6), 1, If-Then-Else(Compare(Hero Of(Global.b), ==, Hero(Wrecking Ball)), Divide(Multiply(2, Add(Global.curR, Global.curH)), (Global.b).tall), If-Then-Else(Compare(Global.curH, ==, 0), Divide(Multiply(Min(Divide(Global.unit, 0.006), 1), Value In Array(Global.pctList, Global.sizeI)), 100), Divide(Global.curR, 0.35)))));
 ''')
 
 # ---------------------------------------------------------------- bot speed
@@ -283,6 +287,24 @@ edit('score: hit time plus headshot time (live score and result)',
      'Multiply(Global.hitTime, 391.3043)',
      'Multiply(Add(Global.hitTime, Global.critTime), 391.3043)',
      2)
+
+# ---------------------------------------------------------------- Baby D.Va countdown
+# Getting out of the mech takes longer than the 1 second countdown. Picking Baby D.Va
+# switches the countdown to 3 seconds, the 1 second one can't be turned on while she's
+# picked, and the run start uses 3 seconds for a new Baby D.Va bot either way.
+edit('countdown: picking Baby D.Va switches to 3 seconds',
+     '            Set Global Variable(botI, Modulo(Add(Add(Global.botI, Global.step), Count Of(Global.botList)), Count Of(Global.botList)));\n',
+     '            Set Global Variable(botI, Modulo(Add(Add(Global.botI, Global.step), Count Of(Global.botList)), Count Of(Global.botList)));\n'
+     '            "Baby D.Va needs the 3 second countdown: getting out of the mech takes a moment"\n'
+     '            If(Compare(Global.botI, ==, 16));\n'
+     '                Set Global Variable(quickStart, False);\n'
+     '            End;\n')
+edit('countdown: no 1 second countdown with Baby D.Va',
+     'Set Global Variable(quickStart, Not(Global.quickStart));',
+     'Set Global Variable(quickStart, And(Not(Global.quickStart), Compare(Global.botI, !=, 16)));')
+edit('countdown: a new Baby D.Va bot gets 3 seconds',
+     'Set Global Variable(startT, Add(Global.now, If-Then-Else(Global.quickStart, 1, 3)));',
+     'Set Global Variable(startT, Add(Global.now, If-Then-Else(And(Global.quickStart, Or(Compare(Global.botI, !=, 16), (Global.P).keepBot)), 1, 3)));')
 
 # ---------------------------------------------------------------- debug line
 # With "Debug line" on (the debug template), a second line shows what the bot really

@@ -83,15 +83,22 @@ most the time you held fire.
 - Kill-goal runs, scored by the time left, are unchanged.
 
 ### New Size and Speed option: "Overwatch"
-- **Size: Overwatch** puts the hero at its normal size whatever the target. It still shrinks
-  with the whole scene on huge maps, the way the old default did.
-- **Speed: Overwatch** makes walking bots move at 100% move speed with the game's own
-  acceleration, instead of KovaaK's. Jumps, dashes and flying keep KovaaK's timing.
+- **Size: Overwatch** puts every hero at exactly its own normal size (scale 1.0), whatever the
+  target and the scene scale. Walking and flying bots alike, Wrecking Ball included.
+- **Speed: Overwatch**
+  - Walking bots move at 100% move speed, set again every tick, with the game's own
+    acceleration instead of KovaaK's.
+  - Hovering and flying bots: the bot's top speed becomes a normal Overwatch walk
+    (5.5 m/s), and the rest of its movement scales with it. That covers flying, hovering,
+    jumps and dashes. This is worked out per target, from its KovaaK's top speed.
 - Best scores are still only kept at 100% size and speed.
 
 ### New bots
 - Walking: **Orisa, Mauga, Junker Queen, D.Va, Baby D.Va**. Baby D.Va is D.Va knocked out of
   her mech by damage when she spawns, with her ultimate charge cleared.
+- Getting out of the mech takes longer than the 1 second countdown. Picking Baby D.Va in the
+  menu switches the countdown to 3 seconds, and the 1 second countdown can't be turned on
+  while she's picked.
 - Air: **Jetpack Cat, Orisa**.
 - Jetpack Cat is written `Hero(Jetpack Cat)`. If Overwatch rejects the paste over that name,
   it's a one-word fix in `fix_template.py`.
@@ -120,7 +127,7 @@ feel slightly less crisp than real ground, because the server applies them.
 
 ### "Space used" meter
 The app adds a fixed element count for the template. I raised it by an estimated +360
-(template), +33 (`walkHero`) and +20 (`flyHero`), so the meter still stops you before the
+(template), +40 (`walkHero`) and +20 (`flyHero`), so the meter still stops you before the
 code gets too big to paste. These are the only code bytes changed in the exe.
 
 ## Not possible
