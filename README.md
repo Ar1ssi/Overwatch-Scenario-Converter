@@ -28,26 +28,33 @@ The Go side passes each target through unchanged (`Rad` = `MainBBRadius`, `Tall`
 `MainBBHeight` minus the radius). The template ignored that for hero bots: they were scaled
 by `Min(unit / 0.005, 1) × size%`, which could shrink with the scene but never grow.
 
-Now **Soldier: 76** (the default bot, 2 m tall in Overwatch) is made exactly as tall as the
-KovaaK's target as drawn in the scene, and every other hero gets the same scale. So Tracer
-is still smaller than Reinhardt by the same ratio as in Overwatch. The formula is
-`scale = 2 × (curR + curH) / 2 m = curR + curH`. `curR` and `curH` are the target's radius
-and half-length in metres, which already include the scene scale and the Size % setting.
-The bot therefore shrinks and grows with the scene like everything else, so the target
-looks as big from your eyes as it does in KovaaK's.
+Now bots are matched to the target's **width**. Overwatch can only scale a hero evenly, so
+width and height can't both match. Width is what sets tracking difficulty: Voltaic's
+Novice, Intermediate and Advanced Ground differ only in radius, while the height stays 300.
+An earlier version matched height, so those three came out identical.
 
-The 2 m height is Soldier's hurtbox capsule from the
-[Melee Hitbox Playground](https://workshop.codes/YASRJ) table, and it's also the template's
-own fallback hero height.
+**Soldier: 76** (the default bot) is made exactly as wide as the KovaaK's target as drawn in
+the scene, and every other hero gets the same scale, so Tracer is still smaller than
+Reinhardt by the same ratio as in Overwatch. Soldier is taken as 0.35 m to each side, the
+template's own Overwatch-sized bot (radius 58 at the usual 0.006 m per unit), so
+built-in scenarios stay at about normal size. The formula is `scale = curR / 0.35 m`.
+`curR` is the target's radius in metres, which already includes the scene scale and the
+Size % setting. The bot therefore shrinks and grows with the scene like everything else.
+
+The size is worked out in `spawnTarget`, at the start of every run and for every next target,
+and re-applied there. So when a scenario rotates through bots of different widths, like the
+three in each Voltaic Ground scenario, each one gets its own size.
 
 Examples at a typical scene scale (0.006 m per KovaaK unit):
 
-| KovaaK target (radius / height) | Height in scene | Soldier's scale |
+| KovaaK target | Radius | Soldier's scale |
 | --- | --- | --- |
-| Built-in Overwatch-sized bot (58 / 320) | 1.92 m | 0.96 |
-| Common KovaaK bot (55 / 230) | 1.38 m | 0.69 |
-| `test/Big_Target.sce` (150 / 600) | 3.6 m | 1.8 |
-| `test/Tiny_Target.sce` (12 / 40) | 0.24 m | 0.12 |
+| Built-in Overwatch-sized bot | 58 | 0.99 |
+| VT Ground Novice S5 (3 bots) | 47.6 / 49.4 / 56 | 0.82 / 0.85 / 0.96 |
+| VT Ground Intermediate S5 (3 bots) | 40.8 / 43.7 / 48 | 0.70 / 0.75 / 0.82 |
+| VT Ground Advanced S5 Hard (3 bots) | 29.75 / 33.25 / 35 | 0.51 / 0.57 / 0.60 |
+| `test/Big_Target.sce` | 150 | 2.6 |
+| `test/Tiny_Target.sce` | 12 | 0.21 |
 
 - Round targets in the air: Wrecking Ball is still exactly the ball's size. Other air
   heroes stay at normal size there, as before.
@@ -84,8 +91,8 @@ is held. Workshop can't create real collision, so this is done with impulses. Ex
 feel slightly less crisp than real ground, because the server applies them.
 
 ### "Space used" meter
-The app adds a fixed element count for the template. I raised it by an estimated +280
-(template), +33 (`walkHero`) and +9 (`flyHero`), so the meter still stops you before the
+The app adds a fixed element count for the template. I raised it by an estimated +290
+(template), +33 (`walkHero`) and +20 (`flyHero`), so the meter still stops you before the
 code gets too big to paste. These are the only code bytes changed in the exe.
 
 ## Not possible
