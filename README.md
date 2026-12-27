@@ -41,9 +41,15 @@ built-in scenarios stay at about normal size. The formula is `scale = curR / 0.3
 `curR` is the target's radius in metres, which already includes the scene scale and the
 Size % setting. The bot therefore shrinks and grows with the scene like everything else.
 
-The size is worked out in `spawnTarget`, at the start of every run and for every next target,
-and re-applied there. So when a scenario rotates through bots of different widths, like the
-three in each Voltaic Ground scenario, each one gets its own size.
+The size is worked out in `spawnTarget`, at the start of every run and for every next target.
+Walking bots follow it every frame (`Start Scaling Player` with Reevaluation on), so when a
+scenario rotates through bots of different widths, like the three in each Voltaic Ground
+scenario, each one gets its own size. Every bot first clears any scale left over from an
+earlier bot or life (`Stop Scaling Player`), since a scale can carry over a respawn.
+
+**Checking it in game:** turn on "Debug line" in the app's Default settings. A second debug
+line then shows the bot's hero, the scale asked for, its measured height (live), its real
+speed and the speed it should have, and the Size/Speed menu positions.
 
 Examples at a typical scene scale (0.006 m per KovaaK unit):
 

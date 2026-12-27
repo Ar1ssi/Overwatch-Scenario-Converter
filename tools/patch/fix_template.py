@@ -117,11 +117,8 @@ edit('size: new global for the bot scale',
 edit('size: worked out for every target',
      '        Set Global Variable(curH, Multiply(Multiply(Value In Array(Global.bot, 1), Global.unit), Global.dTmp));\n',
      '''        Set Global Variable(curH, Multiply(Multiply(Value In Array(Global.bot, 1), Global.unit), Global.dTmp));
-        "Bot size: Soldier (0.35 m to each side) is as wide as the target, other heroes get the same scale. Size Overwatch: normal size"
+        "Bot size: Soldier (0.35 m to each side) is as wide as the target, other heroes get the same scale. Size Overwatch: normal size. Walking bots follow this every frame"
         Set Global Variable(goScale, If-Then-Else(Compare(Global.sizeI, ==, 6), Min(Divide(Global.unit, 0.005), 1), Divide(Global.curR, 0.35)));
-        If(And(Compare(Value In Array(Global.sc, 2), ==, 1), Entity Exists(First Of(Global.bots))));
-            Start Scaling Player(First Of(Global.bots), Global.goScale, False);
-        End;
 ''')
 edit('size: walking bots',
      '''        "Huge maps: everything is drawn smaller, so the hero is too"
@@ -129,9 +126,11 @@ edit('size: walking bots',
             Start Scaling Player(Event Player, Divide(Multiply(Min(Divide(Global.unit, 0.005), 1), Value In Array(Global.pctList, Global.sizeI)), 100), False);
         End;
 ''',
-     '''        "Walking bots: the size worked out in spawnTarget, as wide as the KovaaK's target"
+     '''        "Start from normal size: a scale from an earlier bot or life can stay on"
+        Stop Scaling Player(Event Player);
+        "Walking bots: as wide as the KovaaK's target (goScale, from spawnTarget), followed every frame"
         If(Compare(Value In Array(Global.sc, 2), ==, 1));
-            Start Scaling Player(Event Player, Global.goScale, False);
+            Start Scaling Player(Event Player, Global.goScale, True);
         End;
 ''')
 edit('size: flying bots',
@@ -155,6 +154,7 @@ edit("speed: Overwatch skips KovaaK's acceleration",
      '''        "Speed Overwatch: the hero walks the way it normally does"
         If(Compare(Global.speedI, ==, 6));
             Set Player Variable(Global.P, walkV, Multiply(Velocity Of(Global.b), Vector(1, 0, 1)));
+            Set Move Speed(Global.b, 100);
         End;
         If(And(Not((Global.P).pinned), Compare(Global.speedI, !=, 6)));
             "Speeds up, slows down and turns around as fast as in KovaaK's. The hero then walks at that speed"
@@ -284,10 +284,22 @@ edit('score: hit time plus headshot time (live score and result)',
      'Multiply(Add(Global.hitTime, Global.critTime), 391.3043)',
      2)
 
+# ---------------------------------------------------------------- debug line
+# With "Debug line" on (the debug template), a second line shows what the bot really
+# does: hero, the scale asked for, its measured height (a ray cast from above, live),
+# its actual speed and the speed it should have, and the Size/Speed menu indexes.
+edit('debug: bot size and speed line',
+     'Custom String("{0}  tick {1}", (Global.b).goPct, Global.dt))))))))), Left, 5, Color(White), Color(White), Color(Gray), Visible To and String, Default Visibility);\n',
+     'Custom String("{0}  tick {1}", (Global.b).goPct, Global.dt))))))))), Left, 5, Color(White), Color(White), Color(Gray), Visible To and String, Default Visibility);\n'
+     '        Create HUD Text(Global.P, Null, Null, Custom String("bot {0}  scale {1}  tall {2}", Hero Of(First Of(Global.bots)), Global.goScale, Custom String("{0} m\\nspeed {1}  should be {2}", Subtract(Y Component Of(Ray Cast Hit Position(Add(Position Of(First Of(Global.bots)), Vector(0, 6, 0)), Position Of(First Of(Global.bots)), First Of(Global.bots), Null, False)), Y Component Of(Position Of(First Of(Global.bots)))), Horizontal Speed Of(First Of(Global.bots)), Custom String("{0}  size menu {1}  speed menu {2}", If-Then-Else(Compare(Global.speedI, ==, 6), Custom String("hero speed"), Multiply(Multiply(Multiply(Value In Array(Global.bot, 3), Global.pace), (Global.P).mul), Global.unit)), Global.sizeI, Global.speedI))), Left, 6, Color(White), Color(White), Color(Gray), Visible To and String, Default Visibility);\n',
+     'debug')
+
 # ---------------------------------------------------------------- apply
 
 for name, old, new, *times in EDITS:
     want = times[0] if times else 1
+    if isinstance(want, str):  # 'debug': only in the template that has the debug HUD
+        want = 1 if 'v9  time' in t else 0
     n = t.count(old)
     if n != want:
         sys.exit(f'edit "{name}" matched {n} times, expected {want} - nothing written')

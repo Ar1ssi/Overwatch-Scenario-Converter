@@ -849,11 +849,8 @@ rule ("Subroutine spawnTarget") {
         Set Global Variable(dTmp, Divide(Value In Array(Global.pctList, Global.sizeI), 100));
         Set Global Variable(curR, Multiply(Multiply(First Of(Global.bot), Global.unit), Global.dTmp));
         Set Global Variable(curH, Multiply(Multiply(Value In Array(Global.bot, 1), Global.unit), Global.dTmp));
-        "Bot size: Soldier (0.35 m to each side) is as wide as the target, other heroes get the same scale. Size Overwatch: normal size"
+        "Bot size: Soldier (0.35 m to each side) is as wide as the target, other heroes get the same scale. Size Overwatch: normal size. Walking bots follow this every frame"
         Set Global Variable(goScale, If-Then-Else(Compare(Global.sizeI, ==, 6), Min(Divide(Global.unit, 0.005), 1), Divide(Global.curR, 0.35)));
-        If(And(Compare(Value In Array(Global.sc, 2), ==, 1), Entity Exists(First Of(Global.bots))));
-            Start Scaling Player(First Of(Global.bots), Global.goScale, False);
-        End;
         Set Global Variable(nP, Multiply(Value In Array(Global.bot, 22), Global.unit));
         Set Global Variable(sT, Mapped Array(Global.slots, Global.now));
         Set Global Variable(sP, Mapped Array(Global.slots, If-Then-Else(Compare(Current Array Element, <, 6), 0, If-Then-Else(Compare(Current Array Element, <, 12), Global.nP, Multiply(Value In Array(Global.bot, 2), Global.unit)))));
@@ -1689,6 +1686,7 @@ rule ("Subroutine walkHero") {
         "Speed Overwatch: the hero walks the way it normally does"
         If(Compare(Global.speedI, ==, 6));
             Set Player Variable(Global.P, walkV, Multiply(Velocity Of(Global.b), Vector(1, 0, 1)));
+            Set Move Speed(Global.b, 100);
         End;
         If(And(Not((Global.P).pinned), Compare(Global.speedI, !=, 6)));
             "Speeds up, slows down and turns around as fast as in KovaaK's. The hero then walks at that speed"
@@ -2010,9 +2008,11 @@ rule ("6. Bot spawns or revives") {
         Set Player Variable(Event Player, slot, Slot Of(Event Player));
         Set Global Variable At Index(bots, (Event Player).slot, Event Player);
         Set Player Health(Event Player, Max Health(Event Player));
-        "Walking bots: the size worked out in spawnTarget, as wide as the KovaaK's target"
+        "Start from normal size: a scale from an earlier bot or life can stay on"
+        Stop Scaling Player(Event Player);
+        "Walking bots: as wide as the KovaaK's target (goScale, from spawnTarget), followed every frame"
         If(Compare(Value In Array(Global.sc, 2), ==, 1));
-            Start Scaling Player(Event Player, Global.goScale, False);
+            Start Scaling Player(Event Player, Global.goScale, True);
         End;
         Start Facing(Event Player, Direction Towards(Eye Position(Event Player), Eye Position(Global.P)), 500, To World, Direction and Turn Rate);
         "Extra health so it can't die"
