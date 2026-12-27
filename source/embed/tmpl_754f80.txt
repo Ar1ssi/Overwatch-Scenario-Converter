@@ -361,21 +361,7 @@ rule ("1. Set up data") {
     }
 }
 
-rule ("Soldier: 76 only") {
-    event {
-        Ongoing - Each Player;
-        All;
-        All;
-    }
-    conditions {
-        Is Dummy Bot(Event Player) == False;
-    }
-    actions {
-        Set Player Allowed Heroes(Event Player, Array(Hero(Soldier: 76)));
-    }
-}
-
-rule ("Soldier: 76 only (anyone who got in as another hero)") {
+rule ("Any hero: after picking a hero, the trainer's locks go back on") {
     event {
         Ongoing - Each Player;
         All;
@@ -384,11 +370,12 @@ rule ("Soldier: 76 only (anyone who got in as another hero)") {
     conditions {
         Is Dummy Bot(Event Player) == False;
         Has Spawned(Event Player) == True;
-        Hero Of(Event Player) != Hero(Soldier: 76);
     }
     actions {
-        Start Forcing Player To Be Hero(Event Player, Hero(Soldier: 76));
         Set Global Variable(locksAt, 0);
+        If(Compare(Global.state, >=, 2));
+            Teleport(Event Player, Global.stand);
+        End;
     }
 }
 

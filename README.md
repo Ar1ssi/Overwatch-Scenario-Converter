@@ -60,6 +60,12 @@ Examples at a typical scene scale (0.006 m per KovaaK unit):
   heroes stay at normal size there, as before.
 - Tall targets in the air: sized like walking bots.
 
+### Play any hero
+The trainer used to lock you to Soldier: 76. Every hero is allowed now; pick one in the
+normal hero select. Whenever you (re)spawn, the trainer puts its button and movement locks
+back on, and during a run it puts you back where you were standing, as the old lock rule
+did after forcing Soldier.
+
 ### New Size and Speed option: "Overwatch"
 - **Size: Overwatch** puts the hero at its normal size whatever the target. It still shrinks
   with the whole scene on huge maps, the way the old default did.

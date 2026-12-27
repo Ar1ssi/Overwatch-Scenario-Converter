@@ -7,8 +7,8 @@ src, dst = sys.argv[1], sys.argv[2]
 t = open(src, 'rb').read().decode('utf-8')
 
 EDITS = []
-def edit(name, old, new):
-    EDITS.append((name, old, new))
+def edit(name, old, new, times=1):
+    EDITS.append((name, old, new, times))
 
 # ---------------------------------------------------------------- hero lists
 # Appended at the end so the app's saved default indexes still mean the same hero.
@@ -172,11 +172,80 @@ edit('bots: Baby D.Va',
         End;
 ''')
 
-for name, old, new in EDITS:
+# ---------------------------------------------------------------- player hero
+# The player was locked to Soldier: 76. Any hero is allowed now (the game's own hero
+# select). What the lock also did, putting the trainer's button and movement locks back
+# on after a hero change, stays: every (re)spawn re-applies them, and puts you back
+# where the run or menu has you standing.
+edit('player: any hero',
+     '''rule ("Soldier: 76 only") {
+    event {
+        Ongoing - Each Player;
+        All;
+        All;
+    }
+    conditions {
+        Is Dummy Bot(Event Player) == False;
+    }
+    actions {
+        Set Player Allowed Heroes(Event Player, Array(Hero(Soldier: 76)));
+    }
+}
+
+rule ("Soldier: 76 only (anyone who got in as another hero)") {
+    event {
+        Ongoing - Each Player;
+        All;
+        All;
+    }
+    conditions {
+        Is Dummy Bot(Event Player) == False;
+        Has Spawned(Event Player) == True;
+        Hero Of(Event Player) != Hero(Soldier: 76);
+    }
+    actions {
+        Start Forcing Player To Be Hero(Event Player, Hero(Soldier: 76));
+        Set Global Variable(locksAt, 0);
+    }
+}
+
+''',
+     '''rule ("Any hero: after picking a hero, the trainer's locks go back on") {
+    event {
+        Ongoing - Each Player;
+        All;
+        All;
+    }
+    conditions {
+        Is Dummy Bot(Event Player) == False;
+        Has Spawned(Event Player) == True;
+    }
+    actions {
+        Set Global Variable(locksAt, 0);
+        If(Compare(Global.state, >=, 2));
+            Teleport(Event Player, Global.stand);
+        End;
+    }
+}
+
+''')
+
+# ---------------------------------------------------------------- apply
+NEW_PLAYER_VARS = []  # names appended after the template's last player variable
+
+for name, old, new, *times in EDITS:
+    want = times[0] if times else 1
     n = t.count(old)
-    if n != 1:
-        sys.exit(f'edit "{name}" matched {n} times, expected 1 - nothing written')
+    if n != want:
+        sys.exit(f'edit "{name}" matched {n} times, expected {want} - nothing written')
     t = t.replace(old, new)
+
+if NEW_PLAYER_VARS:
+    import re
+    m = re.search(r'    player:\n((?:        \d+: \w+\n)+)', t)
+    last = int(m.group(1).strip().split('\n')[-1].split(':')[0])
+    add = ''.join(f'        {last + 1 + i}: {v}\n' for i, v in enumerate(NEW_PLAYER_VARS))
+    t = t[:m.end()] + add + t[m.end():]
 
 # Parentheses must still balance on every line (outside string literals)
 for i, line in enumerate(t.split('\n'), 1):
