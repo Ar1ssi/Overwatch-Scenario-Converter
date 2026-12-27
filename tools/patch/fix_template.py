@@ -94,9 +94,11 @@ edit('movement: invisible floor when floating',
 ''')
 
 # ---------------------------------------------------------------- bot size
-# Built-in Overwatch-sized bots are 58 + 102 = 160 units half height (320 tall).
-# A target that size keeps every hero at its normal size, so heroes keep their own
-# size differences; bigger or smaller targets scale the hero the same way.
+# Soldier: 76 (the default bot) is 2 m tall in Overwatch (his hurtbox capsule; the
+# template's own fallback hero height is 2 m too). He is made exactly as tall as the
+# KovaaK's target, 2 x (curR + curH), and every other hero gets the same scale, so
+# heroes keep their real size differences:  scale = 2 x (curR + curH) / 2 = curR + curH.
+# curR/curH are in metres and already include the scene scale and the Size % setting.
 # Size "Overwatch" = the old behaviour: normal size, shrunk only with the whole scene.
 edit('size: walking bots',
      '''        "Huge maps: everything is drawn smaller, so the hero is too"
@@ -104,17 +106,17 @@ edit('size: walking bots',
             Start Scaling Player(Event Player, Divide(Multiply(Min(Divide(Global.unit, 0.005), 1), Value In Array(Global.pctList, Global.sizeI)), 100), False);
         End;
 ''',
-     '''        "Walking bots: sized like the KovaaK's target. 320 units tall is the hero's normal size, so heroes keep their own sizes. Size Overwatch: normal size"
+     '''        "Walking bots: Soldier (2 m tall) is as tall as the KovaaK's target, other heroes get the same scale. Size Overwatch: normal size"
         If(Compare(Value In Array(Global.sc, 2), ==, 1));
-            Start Scaling Player(Event Player, If-Then-Else(Compare(Global.sizeI, ==, 6), Min(Divide(Global.unit, 0.005), 1), Divide(Add(Global.curR, Global.curH), Multiply(160, Max(Global.unit, 0.005)))), False);
+            Start Scaling Player(Event Player, If-Then-Else(Compare(Global.sizeI, ==, 6), Min(Divide(Global.unit, 0.005), 1), Add(Global.curR, Global.curH)), False);
         End;
 ''')
 edit('size: flying bots',
      '''        "Round targets: as big as in KovaaK's. Others: normal size, shrunk only as much as the whole scene"
         Set Player Variable(Global.b, goSize, If-Then-Else(Compare(Hero Of(Global.b), ==, Hero(Wrecking Ball)), Divide(Multiply(2, Add(Global.curR, Global.curH)), (Global.b).tall), Divide(Multiply(Min(Divide(Global.unit, 0.006), 1), Value In Array(Global.pctList, Global.sizeI)), 100)));
 ''',
-     '''        "Wrecking Ball: exactly as big as a round target. Other heroes on round targets: normal size. Tall targets: sized like the target, 320 units tall is normal size. Size Overwatch: normal size"
-        Set Player Variable(Global.b, goSize, If-Then-Else(And(Compare(Global.sizeI, !=, 6), Compare(Hero Of(Global.b), ==, Hero(Wrecking Ball))), Divide(Multiply(2, Add(Global.curR, Global.curH)), (Global.b).tall), If-Then-Else(Or(Compare(Global.sizeI, ==, 6), Compare(Global.curH, ==, 0)), Divide(Multiply(Min(Divide(Global.unit, 0.006), 1), Value In Array(Global.pctList, Global.sizeI)), 100), Divide(Add(Global.curR, Global.curH), Multiply(160, Max(Global.unit, 0.006))))));
+     '''        "Wrecking Ball: exactly as big as a round target. Other heroes on round targets: normal size. Tall targets: Soldier (2 m) as tall as the target, others the same scale. Size Overwatch: normal size"
+        Set Player Variable(Global.b, goSize, If-Then-Else(And(Compare(Global.sizeI, !=, 6), Compare(Hero Of(Global.b), ==, Hero(Wrecking Ball))), Divide(Multiply(2, Add(Global.curR, Global.curH)), (Global.b).tall), If-Then-Else(Or(Compare(Global.sizeI, ==, 6), Compare(Global.curH, ==, 0)), Divide(Multiply(Min(Divide(Global.unit, 0.006), 1), Value In Array(Global.pctList, Global.sizeI)), 100), Add(Global.curR, Global.curH))));
 ''')
 
 # ---------------------------------------------------------------- bot speed

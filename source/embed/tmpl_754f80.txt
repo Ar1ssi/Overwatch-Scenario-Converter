@@ -1827,8 +1827,8 @@ rule ("Subroutine flyHero") {
     actions {
         Set Global Variable(b, First Of(Global.bots));
         Abort If(Not(And(Entity Exists(Global.b), (Global.b).flown)));
-        "Wrecking Ball: exactly as big as a round target. Other heroes on round targets: normal size. Tall targets: sized like the target, 320 units tall is normal size. Size Overwatch: normal size"
-        Set Player Variable(Global.b, goSize, If-Then-Else(And(Compare(Global.sizeI, !=, 6), Compare(Hero Of(Global.b), ==, Hero(Wrecking Ball))), Divide(Multiply(2, Add(Global.curR, Global.curH)), (Global.b).tall), If-Then-Else(Or(Compare(Global.sizeI, ==, 6), Compare(Global.curH, ==, 0)), Divide(Multiply(Min(Divide(Global.unit, 0.006), 1), Value In Array(Global.pctList, Global.sizeI)), 100), Divide(Add(Global.curR, Global.curH), Multiply(160, Max(Global.unit, 0.006))))));
+        "Wrecking Ball: exactly as big as a round target. Other heroes on round targets: normal size. Tall targets: Soldier (2 m) as tall as the target, others the same scale. Size Overwatch: normal size"
+        Set Player Variable(Global.b, goSize, If-Then-Else(And(Compare(Global.sizeI, !=, 6), Compare(Hero Of(Global.b), ==, Hero(Wrecking Ball))), Divide(Multiply(2, Add(Global.curR, Global.curH)), (Global.b).tall), If-Then-Else(Or(Compare(Global.sizeI, ==, 6), Compare(Global.curH, ==, 0)), Divide(Multiply(Min(Divide(Global.unit, 0.006), 1), Value In Array(Global.pctList, Global.sizeI)), 100), Add(Global.curR, Global.curH))));
         If(Compare(Count Of(Value In Array(Global.sc, 12)), >, 0));
             Set Global Variable(pTmp, Add((Global.P).pin, Multiply((Global.P).walkV, 0.03)));
             Set Global Variable(flyTo, Array(Add(Global.stand, Vector(X Component Of(Global.pTmp), Max(Subtract(Add(Global.eyeH, Y Component Of(Global.pTmp)), Divide(Multiply((Global.b).goSize, (Global.b).tall), 2)), Subtract(0.03, Global.lift)), Z Component Of(Global.pTmp))), (Global.P).walkV));
@@ -2010,9 +2010,9 @@ rule ("6. Bot spawns or revives") {
         Set Player Variable(Event Player, slot, Slot Of(Event Player));
         Set Global Variable At Index(bots, (Event Player).slot, Event Player);
         Set Player Health(Event Player, Max Health(Event Player));
-        "Walking bots: sized like the KovaaK's target. 320 units tall is the hero's normal size, so heroes keep their own sizes. Size Overwatch: normal size"
+        "Walking bots: Soldier (2 m tall) is as tall as the KovaaK's target, other heroes get the same scale. Size Overwatch: normal size"
         If(Compare(Value In Array(Global.sc, 2), ==, 1));
-            Start Scaling Player(Event Player, If-Then-Else(Compare(Global.sizeI, ==, 6), Min(Divide(Global.unit, 0.005), 1), Divide(Add(Global.curR, Global.curH), Multiply(160, Max(Global.unit, 0.005)))), False);
+            Start Scaling Player(Event Player, If-Then-Else(Compare(Global.sizeI, ==, 6), Min(Divide(Global.unit, 0.005), 1), Add(Global.curR, Global.curH)), False);
         End;
         Start Facing(Event Player, Direction Towards(Eye Position(Event Player), Eye Position(Global.P)), 500, To World, Direction and Turn Rate);
         "Extra health so it can't die"

@@ -28,11 +28,26 @@ The Go side passes each target through unchanged (`Rad` = `MainBBRadius`, `Tall`
 `MainBBHeight` minus the radius). The template ignored that for hero bots: they were scaled
 by `Min(unit / 0.005, 1) × size%`, which could shrink with the scene but never grow.
 
-The template's own Overwatch-sized bots are 320 units tall (radius 58 + 102). A target that
-size now keeps **every** hero at its normal size, so Tracer is still smaller than
-Reinhardt. A target twice as tall makes every hero twice as big, and half as tall makes it
-half the size: `scale = (curR + curH) / (160 × max(unit, 0.005))`. Size % still applies on
-top. The built-in scenarios look exactly as before.
+Now **Soldier: 76** (the default bot, 2 m tall in Overwatch) is made exactly as tall as the
+KovaaK's target as drawn in the scene, and every other hero gets the same scale. So Tracer
+is still smaller than Reinhardt by the same ratio as in Overwatch. The formula is
+`scale = 2 × (curR + curH) / 2 m = curR + curH`. `curR` and `curH` are the target's radius
+and half-length in metres, which already include the scene scale and the Size % setting.
+The bot therefore shrinks and grows with the scene like everything else, so the target
+looks as big from your eyes as it does in KovaaK's.
+
+The 2 m height is Soldier's hurtbox capsule from the
+[Melee Hitbox Playground](https://workshop.codes/YASRJ) table, and it's also the template's
+own fallback hero height.
+
+Examples at a typical scene scale (0.006 m per KovaaK unit):
+
+| KovaaK target (radius / height) | Height in scene | Soldier's scale |
+| --- | --- | --- |
+| Built-in Overwatch-sized bot (58 / 320) | 1.92 m | 0.96 |
+| Common KovaaK bot (55 / 230) | 1.38 m | 0.69 |
+| `test/Big_Target.sce` (150 / 600) | 3.6 m | 1.8 |
+| `test/Tiny_Target.sce` (12 / 40) | 0.24 m | 0.12 |
 
 - Round targets in the air: Wrecking Ball is still exactly the ball's size. Other air
   heroes stay at normal size there, as before.
