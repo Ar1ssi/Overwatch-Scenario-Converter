@@ -43,6 +43,21 @@ for gva, base, data in [(0x140754f80, 0, A), (0x140754f90, offB, B)]:
     oldp, oldl = struct.unpack_from('<QQ', d, o)
     struct.pack_into('<QQ', d, o, IMAGE_BASE + new_va + base, len(data))
     print(f'g_{gva:x}: {oldp:#x}/{oldl} -> {IMAGE_BASE+new_va+base:#x}/{len(data)}')
+# "Space used" meter (build.go:263-280): element counts the app adds for the
+# template and for the optional subroutines. Raised by what the template edits add
+# (estimated, rounded up), so the meter doesn't let an oversized code through.
+CODE = [  # (va, original bytes, new bytes, what)
+    (0x1402c7f1e, '4d8d9226310000', '4d8d92' + struct.pack('<I', 12862).hex(), 'template base 12582 -> 12862'),
+    (0x1402c7faf, '49bf0000000000f08d40', '49bf' + struct.pack('<d', 991.0).hex(), 'walkHero 958 -> 991'),
+    (0x1402c7feb, '49bf0000000000206f40', '49bf' + struct.pack('<d', 258.0).hex(), 'flyHero 249 -> 258'),
+]
+for va, old, new, what in CODE:
+    o = va2off(va)
+    old_b, new_b = bytes.fromhex(old), bytes.fromhex(new)
+    assert len(old_b) == len(new_b), what
+    assert d[o:o + len(old_b)] == old_b, f'unexpected bytes for {what}: {d[o:o+len(old_b)].hex()}'
+    d[o:o + len(new_b)] = new_b
+    print('code:', what)
 # PE checksum (optional for exes, but keep it valid)
 struct.pack_into('<I', d, opt + 64, 0)
 s = 0
